@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAP4C Annuities Mosaic — Lazy Giraffe</title>
+<style>
+  :root {
+    --bg: #f5efe2;
+    --bg-card: #ffffff;
+    --bg-soft: #faf6ec;
+    --ink: #1f2533;
+    --ink-soft: #5a6478;
+    --line: #e2dccf;
+    --line-soft: #efe9dc;
+    --accent: #1e7a3c;
+    --accent-dark: #155a2d;
+    --accent-soft: #d4ead8;
+    --gold: #c89e60;
+    --gold-soft: #f0e0bc;
+    --warn: #c63d2f;
+    --ok: #1e7a3c;
+    --shadow-sm: 0 1px 2px rgba(30, 25, 10, 0.05);
+    --shadow: 0 1px 2px rgba(30, 25, 10, 0.04), 0 4px 16px rgba(30, 25, 10, 0.06);
+    --shadow-lg: 0 4px 8px rgba(30, 25, 10, 0.06), 0 16px 40px rgba(30, 25, 10, 0.10);
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(at 0% 0%, rgba(212, 234, 216, 0.4) 0, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(240, 224, 188, 0.4) 0, transparent 50%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  h1, h2, h3 {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  h1 { font-size: 28px; margin: 0; line-height: 1.15; }
+  h2 { font-size: 22px; margin: 0 0 12px 0; }
+  h3 { font-size: 17px; margin: 0 0 8px 0; }
+  a { color: var(--accent); }
+  button {
+    font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--bg-card); padding: 8px 14px; color: var(--ink);
+    transition: background 0.1s, border-color 0.1s, transform 0.05s;
+  }
+  button:hover { background: var(--accent-soft); border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; background: var(--bg-soft); }
+  button.primary {
+    background: var(--accent); color: white; border-color: var(--accent);
+    font-size: 16px; padding: 12px 24px; font-weight: 600;
+  }
+  button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  button.danger { color: var(--warn); border-color: var(--warn); background: white; }
+  button.danger:hover { background: #fde8e6; }
+  input[type="text"], input[type="number"], select {
+    font: inherit; padding: 10px 12px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--bg-card); color: var(--ink); width: 100%;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+  label { display: block; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; font-weight: 500; }
+
+  /* ---------------- Top bar ---------------- */
+  .topbar {
+    background: var(--ink); color: white; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 3px solid var(--accent);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar h1 { color: white; font-size: 18px; }
+  .topbar .crumb { color: #b8c2d4; font-size: 13px; margin-left: 12px; }
+  .topbar nav { display: flex; gap: 6px; align-items: center; }
+  .topbar nav a, .topbar nav button {
+    color: white; text-decoration: none; padding: 6px 12px; border-radius: 6px;
+    font-size: 14px; border: 1px solid rgba(255,255,255,0.18);
+    background: transparent;
+  }
+  .topbar nav a:hover, .topbar nav button:hover { background: rgba(255,255,255,0.1); }
+  .topbar nav a.active { background: var(--accent); border-color: var(--accent); }
+  .topbar .signed-in-as { color: #b8c2d4; font-size: 13px; padding: 0 8px; }
+
+  /* ---------------- Layout ---------------- */
+  .page { max-width: 1280px; margin: 0 auto; padding: 28px 24px; }
+  .card {
+    background: var(--bg-card); border: 1px solid var(--line-soft); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+
+  /* ---------------- Hero ---------------- */
+  .hero {
+    background: linear-gradient(135deg, #ffffff 0%, var(--bg-soft) 100%);
+    border-radius: var(--radius-lg); padding: 32px 36px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--line-soft);
+    display: grid; grid-template-columns: minmax(0, 1.2fr) auto; gap: 24px;
+    align-items: center; margin-bottom: 24px;
+  }
+  @media (max-width: 720px) {
+    .hero { grid-template-columns: 1fr; text-align: center; padding: 24px; }
+    .hero .giraffe-svg { margin: 0 auto; }
+  }
+  .hero-text .eyebrow {
+    color: var(--accent); font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 8px;
+  }
+  .hero-text h1 { font-size: 36px; line-height: 1.1; margin-bottom: 8px; }
+  .hero-text .tagline { color: var(--ink-soft); font-size: 16px; max-width: 480px; }
+  .hero-text .progress-summary {
+    margin-top: 16px; display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 12px; background: var(--accent-soft); color: var(--accent-dark);
+    border-radius: 999px; font-size: 13px; font-weight: 500;
+  }
+  .hero-text .progress-summary strong { font-family: Georgia, serif; font-size: 15px; }
+  .giraffe-svg { width: 260px; height: auto; flex-shrink: 0; }
+  @media (max-width: 720px) { .giraffe-svg { width: 200px; } }
+
+  /* ---------------- Sign-in card ---------------- */
+  .signin-card {
+    background: var(--bg-card); border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg); padding: 28px 32px;
+    box-shadow: var(--shadow);
+    max-width: 520px; margin: 0 auto;
+  }
+  .signin-card h2 { font-size: 24px; margin-bottom: 4px; }
+  .signin-card .subtitle { color: var(--ink-soft); margin-bottom: 22px; }
+  .signin-form { display: grid; gap: 14px; }
+  .signin-form .actions { margin-top: 8px; }
+  .signin-form .actions button { width: 100%; }
+  .signin-error {
+    background: #fdf3f1; border: 1px solid var(--warn); color: var(--warn);
+    padding: 10px 12px; border-radius: 7px; font-size: 14px; margin-bottom: 12px;
+  }
+
+  /* ---------------- Welcome-back card ---------------- */
+  .welcome-card {
+    background: linear-gradient(135deg, var(--accent-soft) 0%, #e9f5ec 100%);
+    border: 1px solid var(--accent); border-radius: var(--radius-lg);
+    padding: 28px 32px; max-width: 720px; margin: 0 auto;
+    box-shadow: var(--shadow);
+  }
+  .welcome-card h2 { font-size: 24px; margin-bottom: 6px; color: var(--accent-dark); }
+  .welcome-card .assignment {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: white; padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--accent);
+    font-size: 14px; margin: 8px 0 18px 0;
+  }
+  .welcome-card .assignment strong {
+    font-family: Georgia, serif; font-size: 22px; color: var(--accent-dark);
+  }
+  .welcome-card .stats { display: flex; gap: 24px; margin-bottom: 20px; font-size: 14px; color: var(--ink-soft); }
+  .welcome-card .stats strong { color: var(--ink); font-family: Georgia, serif; }
+  .welcome-card .actions { display: flex; gap: 12px; align-items: center; }
+
+  /* ---------------- Home sections ---------------- */
+  .home-section { margin-top: 28px; }
+  .section-title {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft);
+  }
+  .section-title h2 { margin: 0; }
+  .section-title .helper { color: var(--ink-soft); font-size: 13px; }
+
+  .tools-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .tool-link {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 12px 16px; background: var(--bg-card); border: 1px solid var(--line);
+    border-radius: var(--radius); text-decoration: none; color: var(--ink);
+    box-shadow: var(--shadow-sm); transition: all 0.15s;
+  }
+  .tool-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .tool-link .ico { font-size: 18px; }
+  .tool-link strong { display: block; }
+  .tool-link .sub { font-size: 12px; color: var(--ink-soft); }
+
+  .info-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+    margin-top: 20px;
+  }
+  .info-tile {
+    padding: 14px; border-radius: var(--radius); background: var(--bg-soft);
+    border: 1px solid var(--line-soft);
+  }
+  .info-tile .label { color: var(--ink-soft); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+  .info-tile .value { font-family: Georgia, serif; font-size: 16px; margin-top: 2px; }
+
+  /* ---------------- Student view ---------------- */
+  .student-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; }
+  @media (max-width: 1000px) { .student-layout { grid-template-columns: 1fr; } }
+
+  .student-header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft);
+  }
+  .student-header .badge {
+    background: var(--ink); color: white; padding: 8px 14px; border-radius: 8px;
+    font-weight: 600; font-family: Georgia, serif; font-size: 20px;
+  }
+  .student-header .who {
+    font-size: 15px;
+  }
+  .student-header .who .nm { font-weight: 600; }
+  .student-header .who .num { color: var(--ink-soft); font-size: 13px; }
+  .student-header .right { margin-left: auto; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .student-header .hint-counter {
+    padding: 6px 12px; background: var(--gold-soft); border: 1px solid var(--gold);
+    border-radius: 999px; font-size: 13px; color: #7a5410;
+  }
+  .student-header .hint-counter strong { font-family: Georgia, serif; }
+  .student-header .hint-counter.empty { background: #fde8e6; border-color: var(--warn); color: var(--warn); }
+  .student-header .progress-text { font-size: 14px; color: var(--ink-soft); min-width: 160px; }
+
+  .progress-bar {
+    width: 100%; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden;
+    margin-top: 4px;
+  }
+  .progress-bar > div { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+  .questions { display: flex; flex-direction: column; gap: 12px; }
+  .q-card {
+    border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 14px;
+    background: var(--bg-card); transition: background 0.2s, border-color 0.2s;
+  }
+  .q-card.solved { background: #f0f8f2; border-color: var(--ok); }
+  .q-card.wrong { background: #fdf3f1; border-color: var(--warn); }
+  .q-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; }
+  .q-num {
+    width: 34px; height: 34px; border-radius: 8px; display: flex;
+    align-items: center; justify-content: center; font-weight: 700; font-size: 15px;
+    color: white; border: 1px solid rgba(0,0,0,0.15);
+    font-family: Georgia, serif;
+  }
+  .q-text { font-size: 14px; line-height: 1.55; }
+  .q-input-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
+  .q-input-wrap .prefix { position: relative; }
+  .q-input-wrap .prefix::before {
+    content: "$"; position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-soft); font-size: 14px;
+  }
+  .q-input-wrap input { padding-left: 22px; text-align: right; font-variant-numeric: tabular-nums; }
+  .q-input-wrap .status { font-size: 12px; min-height: 16px; }
+  .q-input-wrap .status.ok { color: var(--ok); font-weight: 600; }
+  .q-input-wrap .status.wrong { color: var(--warn); }
+
+  .q-hint-row { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hint-btn {
+    background: var(--gold-soft); border-color: var(--gold); color: #7a5410;
+    font-size: 13px; padding: 4px 10px; border-radius: 6px;
+  }
+  .hint-btn:hover:not(:disabled) { background: var(--gold); color: white; border-color: var(--gold); }
+  .hint-btn:disabled { background: #f3f0e8; border-color: var(--line); color: var(--ink-soft); }
+  .hint-level-tag { font-size: 11px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  .hint-reveals { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .hint-level {
+    background: var(--gold-soft); border-left: 3px solid var(--gold); padding: 10px 12px;
+    border-radius: 0 6px 6px 0; font-size: 13px; line-height: 1.5;
+  }
+  .hint-level .lbl {
+    display: inline-block; font-size: 10px; font-weight: 700; color: #7a5410;
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;
+  }
+  .hint-level code, .hint-level kbd {
+    background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 3px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12px;
+  }
+  .hint-level ul { margin: 4px 0 0 18px; padding: 0; }
+  .hint-level li { margin: 2px 0; }
+
+  .grid-wrap { position: sticky; top: 80px; align-self: start; }
+  .grid-title {
+    font-size: 12px; color: var(--ink-soft); margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(10, 1fr); gap: 1px;
+    background: #555; padding: 1px; border-radius: 6px;
+    aspect-ratio: 1; box-shadow: var(--shadow);
+  }
+  .grid-cell { background: #f9f7f3; transition: background 0.4s; position: relative; aspect-ratio: 1; }
+  .grid-cell.filled { background: var(--cell-color); }
+  .grid-cell.just-filled { animation: pop 0.4s ease-out; }
+  @keyframes pop {
+    0% { transform: scale(0.7); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+  .color-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; font-size: 11px; }
+  .color-legend .chip { display: flex; align-items: center; gap: 4px; }
+  .color-legend .swatch { width: 12px; height: 12px; border: 1px solid rgba(0,0,0,0.15); border-radius: 3px; }
+  .complete-banner {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: white; padding: 18px; border-radius: var(--radius);
+    margin-top: 14px; text-align: center; box-shadow: var(--shadow);
+  }
+  .complete-banner strong { display: block; font-size: 18px; margin-bottom: 4px; font-family: Georgia, serif; }
+
+  /* ---------------- Teacher view ---------------- */
+  .teacher-header { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; margin-bottom: 16px; }
+  .teacher-header .stat {
+    padding: 14px 18px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+  }
+  .teacher-header .stat .num { font-size: 24px; font-weight: 600; font-family: Georgia, serif; line-height: 1.1; }
+  .teacher-header .stat .lbl { font-size: 11px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+  .teacher-header .actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+  .mosaic-wrap {
+    background: var(--ink); padding: 6px; border-radius: var(--radius);
+    max-width: 760px; margin: 0 auto; box-shadow: var(--shadow-lg);
+  }
+  .mosaic { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; aspect-ratio: 1; }
+  .mosaic-cell { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0; background: #555; position: relative; }
+  .mosaic-cell .mc { background: #2b2b2b; aspect-ratio: 1; }
+  .mosaic-cell .mc.filled { background: var(--cell-color); }
+  .mosaic-cell .section-label {
+    position: absolute; top: 2px; left: 4px; color: white;
+    font-family: Georgia, serif; font-size: 11px; font-weight: 600;
+    text-shadow: 0 0 4px rgba(0,0,0,0.8); z-index: 2; pointer-events: none;
+  }
+  .mosaic-cell .student-count {
+    position: absolute; top: 2px; right: 4px; color: white;
+    font-size: 10px; text-shadow: 0 0 4px rgba(0,0,0,0.9); pointer-events: none;
+    background: rgba(0,0,0,0.5); padding: 1px 6px; border-radius: 3px;
+  }
+  .mosaic-cell .pct-overlay {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.7); color: white; padding: 2px 7px; border-radius: 3px;
+    font-size: 10px; font-variant-numeric: tabular-nums; font-weight: 600;
+  }
+  .mosaic-cell.complete .pct-overlay { display: none; }
+  .mosaic-cell.empty .pct-overlay { background: rgba(150,150,150,0.5); }
+
+  .teacher-roster { margin-top: 24px; }
+  .roster-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .roster-table th, .roster-table td {
+    padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line-soft);
+  }
+  .roster-table th {
+    background: var(--bg-soft); font-weight: 600; font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft);
+  }
+  .roster-table tr:hover td { background: var(--bg-soft); }
+  .roster-table .actions-cell { white-space: nowrap; text-align: right; }
+  .roster-table button, .roster-table select { padding: 4px 9px; font-size: 12px; }
+  .roster-table select { padding: 3px 8px; max-width: 90px; }
+  .roster-table .empty-row td { text-align: center; color: var(--ink-soft); padding: 28px; font-style: italic; }
+
+  .small { font-size: 12px; color: var(--ink-soft); }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:baseline">
+    <h1>Colouring by Annuities</h1>
+    <span class="crumb" id="crumb"></span>
+  </div>
+  <nav id="topnav"></nav>
+</div>
+
+<div class="page">
+  <div id="view-home" class="view"></div>
+  <div id="view-student" class="view hidden"></div>
+  <div id="view-teacher" class="view hidden"></div>
+</div>
+
+<template id="giraffe-template">
+<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" class="giraffe-svg">
+  <defs>
+    <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d090"/>
+      <stop offset="1" stop-color="#d9b572"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="170" cy="180" rx="125" ry="6" fill="#000" opacity="0.08"/>
+  <path d="M 65 130 Q 50 135 48 145 Q 50 155 60 156" fill="none" stroke="#c89e60" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="156" r="3.5" fill="#5a3a18"/>
+  <ellipse cx="155" cy="140" rx="95" ry="32" fill="url(#bodyGrad)"/>
+  <ellipse cx="110" cy="135" rx="8" ry="6" fill="#9d6b30" opacity="0.85"/>
+  <ellipse cx="130" cy="148" rx="6" ry="5" fill="#9d6b30" opacity="0.85"/>
+  <ellipse cx="155" cy="130" rx="9" ry="6" fill="#9d6b30" opacity="0.85"/>
+  <ellipse cx="180" cy="145" rx="7" ry="5" fill="#9d6b30" opacity="0.85"/>
+  <ellipse cx="205" cy="135" rx="8" ry="6" fill="#9d6b30" opacity="0.85"/>
+  <ellipse cx="225" cy="150" rx="5" ry="4" fill="#9d6b30" opacity="0.85"/>
+  <ellipse cx="130" cy="170" rx="14" ry="6" fill="#c89e60"/>
+  <ellipse cx="170" cy="170" rx="14" ry="6" fill="#c89e60"/>
+  <path d="M 235 160 Q 245 168 248 174 L 245 178 L 230 168 Z" fill="#c89e60"/>
+  <path d="M 215 122 Q 240 80 252 50 Q 254 38 265 32 L 280 36 Q 268 50 262 70 Q 250 100 230 130 Z" fill="url(#bodyGrad)"/>
+  <ellipse cx="240" cy="95" rx="5" ry="4" fill="#9d6b30" opacity="0.85"/>
+  <ellipse cx="252" cy="70" rx="4" ry="3" fill="#9d6b30" opacity="0.85"/>
+  <path d="M 252 50 Q 256 45 260 50 Q 263 45 266 50 Q 269 44 272 50 Q 275 43 278 48" stroke="#7a4f24" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <ellipse cx="275" cy="40" rx="22" ry="14" fill="url(#bodyGrad)" transform="rotate(-15 275 40)"/>
+  <ellipse cx="293" cy="42" rx="8" ry="6" fill="#e6c688"/>
+  <ellipse cx="295" cy="44" rx="1.2" ry="0.8" fill="#5a3a18"/>
+  <ellipse cx="263" cy="28" rx="5" ry="8" fill="#c89e60" transform="rotate(-25 263 28)"/>
+  <ellipse cx="263" cy="30" rx="2.5" ry="5" fill="#a47540" transform="rotate(-25 263 30)"/>
+  <line x1="270" y1="24" x2="266" y2="14" stroke="#7a4f24" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="266" cy="13" r="3" fill="#7a4f24"/>
+  <line x1="278" y1="22" x2="276" y2="11" stroke="#7a4f24" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="276" cy="10" r="3" fill="#7a4f24"/>
+  <path d="M 277 36 Q 282 38 285 36" stroke="#3a2410" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <line x1="278" y1="34" x2="277" y2="32" stroke="#3a2410" stroke-width="1" stroke-linecap="round"/>
+  <line x1="281" y1="34" x2="281" y2="31" stroke="#3a2410" stroke-width="1" stroke-linecap="round"/>
+  <text x="300" y="22" font-family="Georgia, serif" font-size="11" fill="#999" font-style="italic">z</text>
+  <text x="307" y="15" font-family="Georgia, serif" font-size="8" fill="#bbb" font-style="italic">z</text>
+</svg>
+</template>
+
+<script>
+
+const TVM_URL = "https://script.google.com/a/macros/ddsb.ca/s/AKfycbwwyuzTAxStW8ZU8fZbsk2OQa3kc4XN92JjNEzzWqsa6hB0TWmcNXUn2jBhEAf84vll/exec";
+const TOL = 1.0;
+const HINT_BUDGET = 5;
+const QC = ["black", "yellow", "brown", "skyblue", "green", "white", "yellowgreen", "black", "yellow", "brown", "skyblue", "green"];
+const COLORS = {"black": {"name": "Black", "hex": "#1a1a1a", "range": [500, 1857]}, "yellow": {"name": "Yellow", "hex": "#f4d03f", "range": [1857, 3214]}, "brown": {"name": "Brown", "hex": "#7d4f2a", "range": [3214, 4571]}, "skyblue": {"name": "Sky Blue", "hex": "#5bc0eb", "range": [4571, 5928]}, "green": {"name": "Green", "hex": "#1e7a3c", "range": [5928, 7285]}, "white": {"name": "White", "hex": "#ffffff", "range": [7285, 8642]}, "yellowgreen": {"name": "Yellow Green", "hex": "#a8d65c", "range": [8642, 9999]}};
+const LAYOUT = [["A1", "B1", "C1", "D1"], ["A2", "B2", "C2", "D2"], ["A3", "B3", "C3", "D3"], ["A4", "B4", "C4", "D4"]];
+const SHEET_IDS = ["A1", "B1", "C1", "D1", "A2", "B2", "C2", "D2", "A3", "B3", "C3", "D3", "A4", "B4", "C4", "D4"];
+const SHEETS = {"A1": {"q": ["Tatiana and Dakota invest $145.24 every month into an RESP earning 6.11%/a compounded monthly to help pay for their children's future university expenses. What will they have saved up after 1 year, when their son is ready to study mathematics at Brock University?", "How much money will Hank have saved for university in 5 years if he deposits $114.70 every 3 months, earning 6.25%/a compounded quarterly?", "Yohan is a server at a high-end winery/restaurant. He invests $295.77 of his annual tips into a growth fund that earns 3.58%/a compounded annually. After eleven years, how much will the fund be worth?", "What initial balance must Olivia have in her savings account in order to support biweekly withdrawals of $107.27 at 6.11%/a, compounded biweekly, for the next 2 years while she backpacks around Europe?", "Determine the present value Elijah needs in his account if he wants to receive monthly payments of $282.70 for the next two years, while he studies fine art internationally. His account earns interest at 4.7%/a, compounded monthly.", "Alexander is converting his RRSP into an income fund. He would like to receive $251.10 every 3 months for the next eleven years. The interest rate is 6.04% per year, compounded quarterly. How much must Alexander convert now to pay for the annuity?", "Ian and Mesgana want to start saving early for their children's education. If they make semi-annual payments of $598.01 into an RESP paying 13.49% interest compounded semi-annually, how much interest will they have earned after nine years?", "Dakota is a recent college graduate, and just landed a job. Still single, he plans to save his money while he can, putting $638.61 away semi-annually into an account that earns 12.74% interest, compounded semi-annually. How much interest will he have earned by the time he gets married four years from now?", "How much interest does David earn making biweekly payments of $60.55, compounded biweekly for 6 years, if the account earns an annual interest rate of 6.76%?", "Yohan and Brooke took their kids to Disney Land 1 year ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $10,472.00 biweekly payments, and were charged 2.97% interest, compounded biweekly?", "Beatrice must begin repaying the government for her student loan. She will have semi-annual payments of $2,221.00 automatically withdrawn from her bank account. The interest rate on the loan is 3.74%, compounded semi-annually. How much interest will she have paid the government when her loan is paid off in eight years?", "Ross borrowed a sum of money for a major purchase. He must make monthly payments of $377.00 for the next 11 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 2.46% interest, compounded monthly."], "a": [1792.53, 2668.67, 3903.1, 5244.9, 6463.61, 8029.48, 9076.48, 1296.3, 2184.76, 4154.35, 5067.03, 6203.57], "g": "3a3a3a3a3a35555a3a3a5555555a3a5555555a3a5555555a3a3555570707a3a0701817a370181807a0181707923707029292", "m": [{"type": "FV", "pmt": 145.24, "rate": 6.11, "cy": 12, "years": 1}, {"type": "FV", "pmt": 114.7, "rate": 6.25, "cy": 4, "years": 5}, {"type": "FV", "pmt": 295.77, "rate": 3.58, "cy": 1, "years": 11}, {"type": "PV", "pmt": 107.27, "rate": 6.11, "cy": 26, "years": 2}, {"type": "PV", "pmt": 282.7, "rate": 4.7, "cy": 12, "years": 2}, {"type": "PV", "pmt": 251.1, "rate": 6.04, "cy": 4, "years": 11}, {"type": "INT_EARNED", "pmt": 598.01, "rate": 13.49, "cy": 2, "years": 9}, {"type": "INT_EARNED", "pmt": 638.61, "rate": 12.74, "cy": 2, "years": 4}, {"type": "INT_EARNED", "pmt": 60.55, "rate": 6.76, "cy": 26, "years": 6}, {"type": "INT_PAID", "pmt": 10472.0, "rate": 2.97, "cy": 26, "years": 1}, {"type": "INT_PAID", "pmt": 2221.0, "rate": 3.74, "cy": 2, "years": 8}, {"type": "INT_PAID", "pmt": 377.0, "rate": 2.46, "cy": 12, "years": 11}]}, "B1": {"q": ["Beatrice spends exactly $7.55 every 2 weeks on lottery tickets. If all her lottery money is drawn from a line of credit, charging 6.08% annual interest, compounded biweekly, what would her debt total to after four years?", "How much money will David have saved for university in 11 years if he deposits $8.25 every 2 weeks, earning 1.17%/a compounded biweekly?", "Determine the future value for $634.27 deposited and compounded semi-annually at 6.79%/a for 3 years.", "Future Electronics is promoting the sale of their Blu-ray players by offering \"no money down and 8 equal quarterly payments of $666.03\". The interest charged is 1.65% per year, compounded quarterly. Determine the equivalent cash price of the Blu-ray player.", "Saul is converting his RRSP into an income fund. He would like to receive $76.31 every month for the next nine years. The interest rate is 4.71% per year, compounded monthly. How much must Saul convert now to pay for the annuity?", "Shendrita borrowed money at 6.11%/a to pay for her school expenses. Determine how much she borrowed if interest is compounded quarterly and the loan could be paid off in 7 years, making payments of $334.41 every 3 months.", "How much interest does Darryl earn making biweekly payments of $39.34, compounded biweekly for 10 years, if the account earns an annual interest rate of 12.15%?", "Saul is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $67.94 away semi-annually into an account that earns 6.17% interest, compounded semi-annually. How much interest will he have earned by the time he gets married eleven years from now?", "Sydiem and Daija want to start saving early for their children's education. If they make quarterly payments of $17,475.52 into an RESP paying 8.08% interest compounded quarterly, how much interest will they have earned after one year?", "Curtiss and Melissa took their kids to Disney Land 4 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $17,332.00 semi-annual payments, and were charged 1.38% interest, compounded semi-annually?", "To pay off a home renovation, Junetta will make biweekly payments of $107.00 at 6.55%, compounded biweekly for the next eight years. How much will she have paid in interest?", "Clarence borrowed a sum of money for a major purchase. He must make semi-annual payments of $11,858.00 for the next 3 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 5.21% interest, compounded semi-annually."], "a": [887.75, 2517.46, 4143.62, 5230.68, 6706.87, 7572.25, 9645.59, 600.11, 2146.7, 4208.1, 4949.73, 6061.39], "g": "3a3a3a3a55a370707555a378180707a3701707813a378037013a37803a017a37817a07070781707070792817017029290181", "m": [{"type": "FV", "pmt": 7.55, "rate": 6.08, "cy": 26, "years": 4}, {"type": "FV", "pmt": 8.25, "rate": 1.17, "cy": 26, "years": 11}, {"type": "FV", "pmt": 634.27, "rate": 6.79, "cy": 2, "years": 3}, {"type": "PV", "pmt": 666.03, "rate": 1.65, "cy": 4, "years": 2.0}, {"type": "PV", "pmt": 76.31, "rate": 4.71, "cy": 12, "years": 9}, {"type": "PV", "pmt": 334.41, "rate": 6.11, "cy": 4, "years": 7}, {"type": "INT_EARNED", "pmt": 39.34, "rate": 12.15, "cy": 26, "years": 10}, {"type": "INT_EARNED", "pmt": 67.94, "rate": 6.17, "cy": 2, "years": 11}, {"type": "INT_EARNED", "pmt": 17475.52, "rate": 8.08, "cy": 4, "years": 1}, {"type": "INT_PAID", "pmt": 17332.0, "rate": 1.38, "cy": 2, "years": 4}, {"type": "INT_PAID", "pmt": 107.0, "rate": 6.55, "cy": 26, "years": 8}, {"type": "INT_PAID", "pmt": 11858.0, "rate": 5.21, "cy": 2, "years": 3}]}, "C1": {"q": ["Agatha gets a good job and vows to invest $95.16 at the end of every year in an account that pays 2.98% interest annually, compounded annually. How much would this investment grow to after eight years?", "Evelyn and Biff invest $465.68 every 6 months into an RESP earning 4.47%/a compounded semi-annually to help pay for their children's future university expenses. What will they have saved up after 3 years, when their son is ready to study mathematics at Brock University?", "How much money will Christian have saved for university in 1 year if he deposits $1,635.04 every 6 months, earning 6.66%/a compounded semi-annually?", "What initial balance must Monica have in her savings account in order to support annual withdrawals of $1,741.71 at 4.03%/a, compounded annually, for the next 3 years while she backpacks around Europe?", "Phil is converting his RRSP into an income fund. He would like to receive $88.87 every month for the next six years. The interest rate is 2.36% per year, compounded monthly. How much must Phil convert now to pay for the annuity?", "Bryan plans to withdraw $112.34 every 2 weeks for 3 years from an account that earns 3.8% interest, compounded biweekly. Determine the present value of the annuity.", "Since she was 9 years old, Sharon has faithfully been depositing $239.74 monthly into a fund earning 13.31% interest, compounded monthly. She is now Fifteen. How much interest has she earned in total?", "Stuart and Ariyana want to start saving early for their children's education. If they make biweekly payments of $6.46 into an RESP paying 11.41% interest compounded biweekly, how much interest will they have earned after ten years?", "Stephen is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $4,337.31 away semi-annually into an account that earns 5.83% interest, compounded semi-annually. How much interest will he have earned by the time he gets married three years from now?", "To pay off a home renovation, Marilyn will make monthly payments of $1,745.00 at 1.08%, compounded monthly for the next six years. How much will she have paid in interest?", "Josiah and Ruby took their kids to Disney Land 4 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $2,282.00 quarterly payments, and were charged 6.99% interest, compounded quarterly?", "Rachel must begin repaying the government for her student loan. She will have semi-annual payments of $74,317.00 automatically withdrawn from her bank account. The interest rate on the loan is 5.82%, compounded semi-annually. How much interest will she have paid the government when her loan is paid off in one year?"], "a": [845.59, 2954.93, 3324.53, 4830.65, 5960.81, 8275.8, 8950.06, 1444.21, 1971.83, 4037.17, 4898.85, 6244.99], "g": "3a3a3a3a3a55555a3a3a07555a3a3a17555a3a3a07a3a3a3a37a3a3a3a3a07a3a3a070707a07018181807018028181780791", "m": [{"type": "FV", "pmt": 95.16, "rate": 2.98, "cy": 1, "years": 8}, {"type": "FV", "pmt": 465.68, "rate": 4.47, "cy": 2, "years": 3}, {"type": "FV", "pmt": 1635.04, "rate": 6.66, "cy": 2, "years": 1}, {"type": "PV", "pmt": 1741.71, "rate": 4.03, "cy": 1, "years": 3}, {"type": "PV", "pmt": 88.87, "rate": 2.36, "cy": 12, "years": 6}, {"type": "PV", "pmt": 112.34, "rate": 3.8, "cy": 26, "years": 3}, {"type": "INT_EARNED", "pmt": 239.74, "rate": 13.31, "cy": 12, "years": 6}, {"type": "INT_EARNED", "pmt": 6.46, "rate": 11.41, "cy": 26, "years": 10}, {"type": "INT_EARNED", "pmt": 4337.31, "rate": 5.83, "cy": 2, "years": 3}, {"type": "INT_PAID", "pmt": 1745.0, "rate": 1.08, "cy": 12, "years": 6}, {"type": "INT_PAID", "pmt": 2282.0, "rate": 6.99, "cy": 4, "years": 4}, {"type": "INT_PAID", "pmt": 74317.0, "rate": 5.82, "cy": 2, "years": 1}]}, "D1": {"q": ["Junetta quit smoking and decided to invest the $2.52 she used to spend on smokes every 2 weeks into an RRSP where her money earned 3.74% compounded biweekly. How much money will she have after nine years, all thanks to quitting her nasty habit?", "Nathan is a server at a high-end winery/restaurant. He invests $90.56 of his semi-annual tips into a growth fund that earns 4.2%/a compounded semi-annually. After ten years, how much will the fund be worth?", "Jewell gets a good job and vows to invest $291.92 at the end of every year in an account that pays 6% interest annually, compounded annually. How much would this investment grow to after ten years?", "Future Electronics is promoting the sale of their Blu-ray players by offering \"no money down and 48 equal monthly payments of $128.26\". The interest charged is 3.5% per year, compounded monthly. Determine the equivalent cash price of the Blu-ray player.", "Shendrita borrowed money at 6.53%/a to pay for her school expenses. Determine how much she borrowed if interest is compounded biweekly and the loan could be paid off in 8 years, making payments of $40.96 every 2 weeks.", "Ben plans to withdraw $2,222.04 every year for 4 years from an account that earns 1.36% interest, compounded annually. Determine the present value of the annuity.", "Cliff is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $1,213.46 away biweekly into an account that earns 14.09% interest, compounded biweekly. How much interest will he have earned by the time he gets married two years from now?", "How much interest does Biff earn making annual payments of $1,420.83, compounded annually for 6 years, if the account earns an annual interest rate of 5.65%?", "Since she was 9 years old, Marilyn has faithfully been depositing $47,188.04 annually into a fund earning 5.6% interest, compounded annually. She is now Eleven. How much interest has she earned in total?", "Miranda must begin repaying the government for her student loan. She will have biweekly payments of $10,337.00 automatically withdrawn from her bank account. The interest rate on the loan is 3.3%, compounded biweekly. How much interest will she have paid the government when her loan is paid off in one year?", "Moe borrowed a sum of money for a major purchase. He must make monthly payments of $222.00 for the next 9 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 5.01% interest, compounded monthly.", "To pay off a home renovation, Nicole will make biweekly payments of $6,190.00 at 2.11%, compounded biweekly for the next two years. How much will she have paid in interest?"], "a": [700.47, 2222.41, 3847.74, 5737.16, 6629.76, 8593.99, 9562.5, 1298.8, 2642.53, 4551.08, 4708.68, 6822.28], "g": "3a3a5a3a3a3a55555a5a355555555a355555555a3555a355a3a3a3a355a37a3a3a3a3a1703a3a3a3903a3a3a6b03a366b6b4", "m": [{"type": "FV", "pmt": 2.52, "rate": 3.74, "cy": 26, "years": 9}, {"type": "FV", "pmt": 90.56, "rate": 4.2, "cy": 2, "years": 10}, {"type": "FV", "pmt": 291.92, "rate": 6.0, "cy": 1, "years": 10}, {"type": "PV", "pmt": 128.26, "rate": 3.5, "cy": 12, "years": 4.0}, {"type": "PV", "pmt": 40.96, "rate": 6.53, "cy": 26, "years": 8}, {"type": "PV", "pmt": 2222.04, "rate": 1.36, "cy": 1, "years": 4}, {"type": "INT_EARNED", "pmt": 1213.46, "rate": 14.09, "cy": 26, "years": 2}, {"type": "INT_EARNED", "pmt": 1420.83, "rate": 5.65, "cy": 1, "years": 6}, {"type": "INT_EARNED", "pmt": 47188.04, "rate": 5.6, "cy": 1, "years": 2}, {"type": "INT_PAID", "pmt": 10337.0, "rate": 3.3, "cy": 26, "years": 1}, {"type": "INT_PAID", "pmt": 222.0, "rate": 5.01, "cy": 12, "years": 9}, {"type": "INT_PAID", "pmt": 6190.0, "rate": 2.11, "cy": 26, "years": 2}]}, "A2": {"q": ["How much money will Bob have saved for university in 7 years if he deposits $4.96 every 2 weeks, earning 4.09%/a compounded biweekly?", "Sally and Saul invest $32.14 every month into an RESP earning 1.63%/a compounded monthly to help pay for their children's future university expenses. What will they have saved up after 6 years, when their son is ready to study mathematics at Brock University?", "Paula gets a good job and vows to invest $407.15 at the end of every year in an account that pays 2.02% interest annually, compounded annually. How much would this investment grow to after nine years?", "What initial balance must Emily have in her savings account in order to support annual withdrawals of $773.16 at 3.82%/a, compounded annually, for the next 9 years while she backpacks around Europe?", "Determine the present value Bryan needs in his account if he wants to receive quarterly payments of $166.03 for the next eleven years, while he studies fine art internationally. His account earns interest at 1.18%/a, compounded quarterly.", "Sydiem is converting his RRSP into an income fund. He would like to receive $572.85 every 3 months for the next four years. The interest rate is 4.85% per year, compounded quarterly. How much must Sydiem convert now to pay for the annuity?", "Alexander is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $6,124.35 away semi-annually into an account that earns 9.32% interest, compounded semi-annually. How much interest will he have earned by the time he gets married four years from now?", "Alex and Melissa want to start saving early for their children's education. If they make monthly payments of $11.51 into an RESP paying 12.72% interest compounded monthly, how much interest will they have earned after nine years?", "Since she was 9 years old, Sharon has faithfully been depositing $29,362.45 quarterly into a fund earning 6.27% interest, compounded quarterly. She is now Ten. How much interest has she earned in total?", "To pay off a home renovation, Jordan will make biweekly payments of $118.00 at 2.5%, compounded biweekly for the next ten years. How much will she have paid in interest?", "Emmanuel borrowed a sum of money for a major purchase. He must make quarterly payments of $6,375.00 for the next 4 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 2.7% interest, compounded quarterly.", "Natasha must begin repaying the government for her student loan. She will have biweekly payments of $2,117.00 automatically withdrawn from her bank account. The interest rate on the loan is 1.42%, compounded biweekly. How much interest will she have paid the government when her loan is paid off in four years?"], "a": [1044.27, 2429.29, 3974.82, 5796.15, 6841.62, 8285.92, 8780.86, 1062.11, 2790.51, 3545.91, 5622.63, 6192.83], "g": "3a378181803a3a0781703a66a37037b66b4a3a37b4b4b6b3796b6b4b3a024b4b6b37029a29a3a078929a3a37012923a3a027", "m": [{"type": "FV", "pmt": 4.96, "rate": 4.09, "cy": 26, "years": 7}, {"type": "FV", "pmt": 32.14, "rate": 1.63, "cy": 12, "years": 6}, {"type": "FV", "pmt": 407.15, "rate": 2.02, "cy": 1, "years": 9}, {"type": "PV", "pmt": 773.16, "rate": 3.82, "cy": 1, "years": 9}, {"type": "PV", "pmt": 166.03, "rate": 1.18, "cy": 4, "years": 11}, {"type": "PV", "pmt": 572.85, "rate": 4.85, "cy": 4, "years": 4}, {"type": "INT_EARNED", "pmt": 6124.35, "rate": 9.32, "cy": 2, "years": 4}, {"type": "INT_EARNED", "pmt": 11.51, "rate": 12.72, "cy": 12, "years": 9}, {"type": "INT_EARNED", "pmt": 29362.45, "rate": 6.27, "cy": 4, "years": 1}, {"type": "INT_PAID", "pmt": 118.0, "rate": 2.5, "cy": 26, "years": 10}, {"type": "INT_PAID", "pmt": 6375.0, "rate": 2.7, "cy": 4, "years": 4}, {"type": "INT_PAID", "pmt": 2117.0, "rate": 1.42, "cy": 26, "years": 4}]}, "B2": {"q": ["Determine the future value for $51.95 deposited and compounded semi-annually at 5.3%/a for 10 years.", "Daija gets a good job and vows to invest $326.31 at the end of every 6 months in an account that pays 6.96% interest annually, compounded semi-annually. How much would this investment grow to after four years?", "Sydiem is a server at a high-end winery/restaurant. He invests $180.96 of his quarterly tips into a growth fund that earns 5.5%/a compounded quarterly. After five years, how much will the fund be worth?", "Future Electronics is promoting the sale of their Blu-ray players by offering \"no money down and 6 equal semi-annual payments of $831.06\". The interest charged is 3.87% per year, compounded semi-annually. Determine the equivalent cash price of the Blu-ray player.", "Isaiah plans to withdraw $421.98 every 6 months for 9 years from an account that earns 4.75% interest, compounded semi-annually. Determine the present value of the annuity.", "Steve is converting his RRSP into an income fund. He would like to receive $210.01 every 3 months for the next eleven years. The interest rate is 1.53% per year, compounded quarterly. How much must Steve convert now to pay for the annuity?", "Victor and Marilyn want to start saving early for their children's education. If they make annual payments of $1,714.29 into an RESP paying 14.61% interest compounded annually, how much interest will they have earned after eight years?", "Since she was 9 years old, Heidi has faithfully been depositing $391.82 annually into a fund earning 5.63% interest, compounded annually. She is now Nineteen. How much interest has she earned in total?", "How much interest does Jevon earn making quarterly payments of $137.79, compounded quarterly for 8 years, if the account earns an annual interest rate of 13.01%?", "Cam borrowed a sum of money for a major purchase. He must make annual payments of $1,237.00 for the next 11 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 5.63% interest, compounded annually.", "Jennifer must begin repaying the government for her student loan. She will have quarterly payments of $3,410.00 automatically withdrawn from her bank account. The interest rate on the loan is 4.52%, compounded quarterly. How much interest will she have paid the government when her loan is paid off in four years?", "Hasan and Mesgana took their kids to Disney Land 11 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $291.00 monthly payments, and were charged 3.24% interest, compounded monthly?"], "a": [1347.27, 2951.56, 4133.34, 4665.35, 6122.62, 8489.8, 9483.26, 1157.43, 3152.57, 3663.64, 4903.42, 6135.67], "g": "0792907818018127818181818017078181807057929070555792918175559291818055928178180781801818181807818181", "m": [{"type": "FV", "pmt": 51.95, "rate": 5.3, "cy": 2, "years": 10}, {"type": "FV", "pmt": 326.31, "rate": 6.96, "cy": 2, "years": 4}, {"type": "FV", "pmt": 180.96, "rate": 5.5, "cy": 4, "years": 5}, {"type": "PV", "pmt": 831.06, "rate": 3.87, "cy": 2, "years": 3.0}, {"type": "PV", "pmt": 421.98, "rate": 4.75, "cy": 2, "years": 9}, {"type": "PV", "pmt": 210.01, "rate": 1.53, "cy": 4, "years": 11}, {"type": "INT_EARNED", "pmt": 1714.29, "rate": 14.61, "cy": 1, "years": 8}, {"type": "INT_EARNED", "pmt": 391.82, "rate": 5.63, "cy": 1, "years": 10}, {"type": "INT_EARNED", "pmt": 137.79, "rate": 13.01, "cy": 4, "years": 8}, {"type": "INT_PAID", "pmt": 1237.0, "rate": 5.63, "cy": 1, "years": 11}, {"type": "INT_PAID", "pmt": 3410.0, "rate": 4.52, "cy": 4, "years": 4}, {"type": "INT_PAID", "pmt": 291.0, "rate": 3.24, "cy": 12, "years": 11}]}, "C2": {"q": ["Sopie gets a good job and vows to invest $53.69 at the end of every year in an account that pays 4.51% interest annually, compounded annually. How much would this investment grow to after eleven years?", "Yolanda and Peter invest $96.19 every 6 months into an RESP earning 6.79%/a compounded semi-annually to help pay for their children's future university expenses. What will they have saved up after 9 years, when their son is ready to study mathematics at Brock University?", "How much money will Ross have saved for university in 3 years if he deposits $43.76 every 2 weeks, earning 5.24%/a compounded biweekly?", "Eleanor wins the grand prize in a charity fundraiser contest. She will receive $1,217.68 every year for 4 years. How much money is needed to fund Eleanor's prize if the charity plans to draw from an account that pays 2.49% annual interest, compounded annually?", "What initial balance must Jennifer have in her savings account in order to support annual withdrawals of $1,242.06 at 1.29%/a, compounded annually, for the next 5 years while she backpacks around Europe?", "Ian plans to withdraw $432.87 every 6 months for 10 years from an account that earns 1.47% interest, compounded semi-annually. Determine the present value of the annuity.", "Since she was 9 years old, Miranda has faithfully been depositing $10,739.44 semi-annually into a fund earning 5.87% interest, compounded semi-annually. She is now Thirteen. How much interest has she earned in total?", "Moe and Andrea want to start saving early for their children's education. If they make biweekly payments of $62.06 into an RESP paying 7.27% interest compounded biweekly, how much interest will they have earned after four years?", "Harry is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $653.81 away semi-annually into an account that earns 9.41% interest, compounded semi-annually. How much interest will he have earned by the time he gets married six years from now?", "To pay off a home renovation, Paula will make biweekly payments of $105.00 at 2.29%, compounded biweekly for the next eleven years. How much will she have paid in interest?", "Joshua and Megan took their kids to Disney Land 9 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $2,078.00 semi-annual payments, and were charged 3.2% interest, compounded semi-annually?", "Rachel must begin repaying the government for her student loan. She will have semi-annual payments of $6,682.00 automatically withdrawn from her bank account. The interest rate on the loan is 4.26%, compounded semi-annually. How much interest will she have paid the government when her loan is paid off in five years?"], "a": [743.52, 2334.23, 3692.17, 4581.98, 5977.01, 8023.81, 9363.2, 1024.39, 2385.08, 3494.0, 5126.53, 7204.58], "g": "1818017070181807018170707018079275707029070570570755570705555570180707070181812781818181891818181818", "m": [{"type": "FV", "pmt": 53.69, "rate": 4.51, "cy": 1, "years": 11}, {"type": "FV", "pmt": 96.19, "rate": 6.79, "cy": 2, "years": 9}, {"type": "FV", "pmt": 43.76, "rate": 5.24, "cy": 26, "years": 3}, {"type": "PV", "pmt": 1217.68, "rate": 2.49, "cy": 1, "years": 4}, {"type": "PV", "pmt": 1242.06, "rate": 1.29, "cy": 1, "years": 5}, {"type": "PV", "pmt": 432.87, "rate": 1.47, "cy": 2, "years": 10}, {"type": "INT_EARNED", "pmt": 10739.44, "rate": 5.87, "cy": 2, "years": 4}, {"type": "INT_EARNED", "pmt": 62.06, "rate": 7.27, "cy": 26, "years": 4}, {"type": "INT_EARNED", "pmt": 653.81, "rate": 9.41, "cy": 2, "years": 6}, {"type": "INT_PAID", "pmt": 105.0, "rate": 2.29, "cy": 26, "years": 11}, {"type": "INT_PAID", "pmt": 2078.0, "rate": 3.2, "cy": 2, "years": 9}, {"type": "INT_PAID", "pmt": 6682.0, "rate": 4.26, "cy": 2, "years": 5}]}, "D2": {"q": ["Alexander is a server at a high-end winery/restaurant. He invests $5.40 of his biweekly tips into a growth fund that earns 5%/a compounded biweekly. After eight years, how much will the fund be worth?", "How much money will Aiden have saved for university in 9 years if he deposits $22.23 every month, earning 4.99%/a compounded monthly?", "Agatha and Tyler invest $3,637.64 every year into an RESP earning 1.78%/a compounded annually to help pay for their children's future university expenses. What will they have saved up after 1 year, when their son is ready to study mathematics at Brock University?", "Determine the present value Jalen needs in his account if he wants to receive annual payments of $681.13 for the next nine years, while he studies fine art internationally. His account earns interest at 3.86%/a, compounded annually.", "Trevor plans to withdraw $430.10 every 6 months for 9 years from an account that earns 4.44% interest, compounded semi-annually. Determine the present value of the annuity.", "What initial balance must Junetta have in her savings account in order to support monthly withdrawals of $343.98 at 2.44%/a, compounded monthly, for the next 2 years while she backpacks around Europe?", "How much interest does Xavier earn making annual payments of $1,479.64, compounded annually for 9 years, if the account earns an annual interest rate of 12.91%?", "Max is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $66.54 away biweekly into an account that earns 11.46% interest, compounded biweekly. How much interest will he have earned by the time he gets married four years from now?", "Bob and Tiffany want to start saving early for their children's education. If they make quarterly payments of $122.76 into an RESP paying 11.31% interest compounded quarterly, how much interest will they have earned after eight years?", "Christian and Evelyn took their kids to Disney Land 5 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $534.00 monthly payments, and were charged 5.21% interest, compounded monthly?", "To pay off a home renovation, Agatha will make biweekly payments of $266.00 at 2.97%, compounded biweekly for the next seven years. How much will she have paid in interest?", "Bryan borrowed a sum of money for a major purchase. He must make monthly payments of $1,718.00 for the next 3 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 6.99% interest, compounded monthly."], "a": [1379.43, 3022.8, 3637.64, 5096.89, 6325.07, 8049.34, 9405.94, 1834.95, 2326.26, 3886.72, 4723.52, 6199.81], "g": "04b4b4b4b4804b66b46b017b4b49b470707b49a357a3a3923a57a3a3923a03a3a3923a03a3a3923a07a3a3923a27a3a3923a", "m": [{"type": "FV", "pmt": 5.4, "rate": 5.0, "cy": 26, "years": 8}, {"type": "FV", "pmt": 22.23, "rate": 4.99, "cy": 12, "years": 9}, {"type": "FV", "pmt": 3637.64, "rate": 1.78, "cy": 1, "years": 1}, {"type": "PV", "pmt": 681.13, "rate": 3.86, "cy": 1, "years": 9}, {"type": "PV", "pmt": 430.1, "rate": 4.44, "cy": 2, "years": 9}, {"type": "PV", "pmt": 343.98, "rate": 2.44, "cy": 12, "years": 2}, {"type": "INT_EARNED", "pmt": 1479.64, "rate": 12.91, "cy": 1, "years": 9}, {"type": "INT_EARNED", "pmt": 66.54, "rate": 11.46, "cy": 26, "years": 4}, {"type": "INT_EARNED", "pmt": 122.76, "rate": 11.31, "cy": 4, "years": 8}, {"type": "INT_PAID", "pmt": 534.0, "rate": 5.21, "cy": 12, "years": 5}, {"type": "INT_PAID", "pmt": 266.0, "rate": 2.97, "cy": 26, "years": 7}, {"type": "INT_PAID", "pmt": 1718.0, "rate": 6.99, "cy": 12, "years": 3}]}, "A3": {"q": ["Sue and Steve invest $8.46 every month into an RESP earning 6.71%/a compounded monthly to help pay for their children's future university expenses. What will they have saved up after 11 years, when their son is ready to study mathematics at Brock University?", "How much money will Asha have saved for university in 8 years if he deposits $7.80 every 2 weeks, earning 6.76%/a compounded biweekly?", "Alex is a server at a high-end winery/restaurant. He invests $455.74 of his annual tips into a growth fund that earns 2.38%/a compounded annually. After nine years, how much will the fund be worth?", "Betty borrowed money at 4.36%/a to pay for her school expenses. Determine how much she borrowed if interest is compounded biweekly and the loan could be paid off in 4 years, making payments of $53.42 every 2 weeks.", "Miranda wins the grand prize in a charity fundraiser contest. She will receive $58.73 every month for 10 years. How much money is needed to fund Miranda's prize if the charity plans to draw from an account that pays 2.61% annual interest, compounded monthly?", "Determine the present value Matthew needs in his account if he wants to receive annual payments of $1,122.16 for the next ten years, while he studies fine art internationally. His account earns interest at 5.09%/a, compounded annually.", "Stuart and Paula want to start saving early for their children's education. If they make quarterly payments of $621.76 into an RESP paying 9.69% interest compounded quarterly, how much interest will they have earned after eight years?", "Jevon is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $24,257.92 away semi-annually into an account that earns 7.77% interest, compounded semi-annually. How much interest will he have earned by the time he gets married one year from now?", "How much interest does Ethan earn making monthly payments of $240.32, compounded monthly for 3 years, if the account earns an annual interest rate of 13.06%?", "Robert and Daija took their kids to Disney Land 7 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $473.00 biweekly payments, and were charged 1.54% interest, compounded biweekly?", "Beatrice must begin repaying the government for her student loan. She will have quarterly payments of $32,655.00 automatically withdrawn from her bank account. The interest rate on the loan is 6.97%, compounded quarterly. How much interest will she have paid the government when her loan is paid off in one year?", "Ian borrowed a sum of money for a major purchase. He must make annual payments of $7,041.00 for the next 6 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 5.27% interest, compounded annually."], "a": [1645.59, 2148.53, 4514.62, 5094.29, 6197.05, 8627.27, 9646.76, 942.42, 1870.59, 4500.58, 5497.72, 6814.58], "g": "29a3a6a0279246666792924b4b4702924b4b4b02924666b47029b6b6b4702924b4b667929b4b4b66b29b4b4b4b4b4b66b66b", "m": [{"type": "FV", "pmt": 8.46, "rate": 6.71, "cy": 12, "years": 11}, {"type": "FV", "pmt": 7.8, "rate": 6.76, "cy": 26, "years": 8}, {"type": "FV", "pmt": 455.74, "rate": 2.38, "cy": 1, "years": 9}, {"type": "PV", "pmt": 53.42, "rate": 4.36, "cy": 26, "years": 4}, {"type": "PV", "pmt": 58.73, "rate": 2.61, "cy": 12, "years": 10}, {"type": "PV", "pmt": 1122.16, "rate": 5.09, "cy": 1, "years": 10}, {"type": "INT_EARNED", "pmt": 621.76, "rate": 9.69, "cy": 4, "years": 8}, {"type": "INT_EARNED", "pmt": 24257.92, "rate": 7.77, "cy": 2, "years": 1}, {"type": "INT_EARNED", "pmt": 240.32, "rate": 13.06, "cy": 12, "years": 3}, {"type": "INT_PAID", "pmt": 473.0, "rate": 1.54, "cy": 26, "years": 7}, {"type": "INT_PAID", "pmt": 32655.0, "rate": 6.97, "cy": 4, "years": 1}, {"type": "INT_PAID", "pmt": 7041.0, "rate": 5.27, "cy": 1, "years": 6}]}, "B3": {"q": ["Victor used to spend $124.60 every 6 months at Timmies, but has since kicked his caffeine addiction and chosen to invest this money into an account earning 1.12% annual interest, compounded semi-annually. How much money will he have saved up after 7 years?", "Connor is a server at a high-end winery/restaurant. He invests $33.74 of his monthly tips into a growth fund that earns 4.32%/a compounded monthly. After five years, how much will the fund be worth?", "How much money will Andrew have saved for university in 3 years if he deposits $710.87 every 6 months, earning 5.46%/a compounded semi-annually?", "Future Electronics is promoting the sale of their Blu-ray players by offering \"no money down and 78 equal biweekly payments of $71.05\". The interest charged is 3.56% per year, compounded biweekly. Determine the equivalent cash price of the Blu-ray player.", "Brooke wins the grand prize in a charity fundraiser contest. She will receive $309.17 every 3 months for 6 years. How much money is needed to fund Brooke's prize if the charity plans to draw from an account that pays 3.37% annual interest, compounded quarterly?", "What initial balance must Sopie have in her savings account in order to support quarterly withdrawals of $333.50 at 6.34%/a, compounded quarterly, for the next 8 years while she backpacks around Europe?", "Since she was 9 years old, Andrea has faithfully been depositing $1,190.44 biweekly into a fund earning 13.09% interest, compounded biweekly. She is now Eleven. How much interest has she earned in total?", "How much interest does Harry earn making quarterly payments of $26.34, compounded quarterly for 8 years, if the account earns an annual interest rate of 12.4%?", "Biff is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $507.78 away monthly into an account that earns 10.6% interest, compounded monthly. How much interest will he have earned by the time he gets married three years from now?", "Ama must begin repaying the government for her student loan. She will have semi-annual payments of $2,681.00 automatically withdrawn from her bank account. The interest rate on the loan is 1.5%, compounded semi-annually. How much interest will she have paid the government when her loan is paid off in ten years?", "Steve and Sally took their kids to Disney Land 6 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $3,624.00 quarterly payments, and were charged 1.85% interest, compounded quarterly?", "To pay off a home renovation, Heidi will make biweekly payments of $770.00 at 1.48%, compounded biweekly for the next seven years. How much will she have paid in interest?"], "a": [1809.34, 2255.15, 4567.14, 5252.82, 6692.61, 8320.05, 8657.31, 564.44, 3130.53, 4000.0, 4832.88, 7050.87], "g": "0178189291781781292907807892929018070292907818170792781818079278181817017018181701801818180180181818", "m": [{"type": "FV", "pmt": 124.6, "rate": 1.12, "cy": 2, "years": 7}, {"type": "FV", "pmt": 33.74, "rate": 4.32, "cy": 12, "years": 5}, {"type": "FV", "pmt": 710.87, "rate": 5.46, "cy": 2, "years": 3}, {"type": "PV", "pmt": 71.05, "rate": 3.56, "cy": 26, "years": 3.0}, {"type": "PV", "pmt": 309.17, "rate": 3.37, "cy": 4, "years": 6}, {"type": "PV", "pmt": 333.5, "rate": 6.34, "cy": 4, "years": 8}, {"type": "INT_EARNED", "pmt": 1190.44, "rate": 13.09, "cy": 26, "years": 2}, {"type": "INT_EARNED", "pmt": 26.34, "rate": 12.4, "cy": 4, "years": 8}, {"type": "INT_EARNED", "pmt": 507.78, "rate": 10.6, "cy": 12, "years": 3}, {"type": "INT_PAID", "pmt": 2681.0, "rate": 1.5, "cy": 2, "years": 10}, {"type": "INT_PAID", "pmt": 3624.0, "rate": 1.85, "cy": 4, "years": 6}, {"type": "INT_PAID", "pmt": 770.0, "rate": 1.48, "cy": 26, "years": 7}]}, "C3": {"q": ["Rhea spends exactly $44.08 every 6 months on lottery tickets. If all her lottery money is drawn from a line of credit, charging 3.01% annual interest, compounded semi-annually, what would her debt total to after nine years?", "How much money will Christian have saved for university in 10 years if he deposits $241.57 every year, earning 5.92%/a compounded annually?", "Determine the future value for $152.92 deposited and compounded semi-annually at 1.76%/a for 11 years.", "Xavier is converting his RRSP into an income fund. He would like to receive $900.10 every year for the next eight years. The interest rate is 6.07% per year, compounded annually. How much must Xavier convert now to pay for the annuity?", "Nicole wins the grand prize in a charity fundraiser contest. She will receive $273.86 every 3 months for 6 years. How much money is needed to fund Nicole's prize if the charity plans to draw from an account that pays 2.97% annual interest, compounded quarterly?", "Mudasir plans to withdraw $3,953.29 every 6 months for 1 year from an account that earns 2.17% interest, compounded semi-annually. Determine the present value of the annuity.", "How much interest does Raymond earn making annual payments of $3,428.58, compounded annually for 10 years, if the account earns an annual interest rate of 5.16%?", "Dakota is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $5.96 away biweekly into an account that earns 13.93% interest, compounded biweekly. How much interest will he have earned by the time he gets married ten years from now?", "Ferguson and Shendrita want to start saving early for their children's education. If they make monthly payments of $25.13 into an RESP paying 13.92% interest compounded monthly, how much interest will they have earned after nine years?", "Victor and Betty took their kids to Disney Land 3 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $5,074.00 quarterly payments, and were charged 4.71% interest, compounded quarterly?", "To pay off a home renovation, Alyssa will make quarterly payments of $967.00 at 5.54%, compounded quarterly for the next seven years. How much will she have paid in interest?", "Seyram borrowed a sum of money for a major purchase. He must make semi-annual payments of $2,629.00 for the next 8 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 4.42% interest, compounded semi-annually."], "a": [903.57, 3172.15, 3694.12, 5573.98, 5999.98, 7779.74, 9161.93, 1800.97, 2647.71, 4415.03, 4758.62, 6954.92], "g": "1818181818181818181891818181812818181817018181818078181818027012818179070281817904792817927b07918029", "m": [{"type": "FV", "pmt": 44.08, "rate": 3.01, "cy": 2, "years": 9}, {"type": "FV", "pmt": 241.57, "rate": 5.92, "cy": 1, "years": 10}, {"type": "FV", "pmt": 152.92, "rate": 1.76, "cy": 2, "years": 11}, {"type": "PV", "pmt": 900.1, "rate": 6.07, "cy": 1, "years": 8}, {"type": "PV", "pmt": 273.86, "rate": 2.97, "cy": 4, "years": 6}, {"type": "PV", "pmt": 3953.29, "rate": 2.17, "cy": 2, "years": 1}, {"type": "INT_EARNED", "pmt": 3428.58, "rate": 5.16, "cy": 1, "years": 10}, {"type": "INT_EARNED", "pmt": 5.96, "rate": 13.93, "cy": 26, "years": 10}, {"type": "INT_EARNED", "pmt": 25.13, "rate": 13.92, "cy": 12, "years": 9}, {"type": "INT_PAID", "pmt": 5074.0, "rate": 4.71, "cy": 4, "years": 3}, {"type": "INT_PAID", "pmt": 967.0, "rate": 5.54, "cy": 4, "years": 7}, {"type": "INT_PAID", "pmt": 2629.0, "rate": 4.42, "cy": 2, "years": 8}]}, "D3": {"q": ["Alexa quit smoking and decided to invest the $5.81 she used to spend on smokes every 2 weeks into an RRSP where her money earned 4.81% compounded biweekly. How much money will she have after seven years, all thanks to quitting her nasty habit?", "Matt is a server at a high-end winery/restaurant. He invests $2,386.62 of his annual tips into a growth fund that earns 2.11%/a compounded annually. After one year, how much will the fund be worth?", "Dulce gets a good job and vows to invest $671.34 at the end of every year in an account that pays 2.73% interest annually, compounded annually. How much would this investment grow to after six years?", "Mackenzie wins the grand prize in a charity fundraiser contest. She will receive $1,503.09 every 6 months for 2 years. How much money is needed to fund Mackenzie's prize if the charity plans to draw from an account that pays 5.2% annual interest, compounded semi-annually?", "Future Electronics is promoting the sale of their Blu-ray players by offering \"no money down and 234 equal biweekly payments of $32.14\". The interest charged is 4.81% per year, compounded biweekly. Determine the equivalent cash price of the Blu-ray player.", "Aiden is converting his RRSP into an income fund. He would like to receive $458.23 every 3 months for the next five years. The interest rate is 2.54% per year, compounded quarterly. How much must Aiden convert now to pay for the annuity?", "Yohan is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $23,529.06 away annually into an account that earns 12.19% interest, compounded annually. How much interest will he have earned by the time he gets married three years from now?", "How much interest does Nathan earn making quarterly payments of $41.54, compounded quarterly for 11 years, if the account earns an annual interest rate of 6.57%?", "Since she was 9 years old, Natalie has faithfully been depositing $89.10 monthly into a fund earning 5.1% interest, compounded monthly. She is now Seventeen. How much interest has she earned in total?", "Gisselle must begin repaying the government for her student loan. She will have monthly payments of $1,788.00 automatically withdrawn from her bank account. The interest rate on the loan is 3.7%, compounded monthly. How much interest will she have paid the government when her loan is paid off in three years?", "Matt borrowed a sum of money for a major purchase. He must make biweekly payments of $5,531.00 for the next 2 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 2.02% interest, compounded biweekly.", "To pay off a home renovation, Dulce will make annual payments of $3,792.00 at 6.23%, compounded annually for the next eight years. How much will she have paid in interest?"], "a": [1255.85, 2386.62, 4313.17, 5640.99, 6099.91, 8581.0, 8954.21, 822.53, 1981.32, 3532.47, 5839.56, 7001.32], "g": "127a39292380707b4b4b079270466b0292927b4b292907904b079278906b027907027b028027027b028029270470702917b6", "m": [{"type": "FV", "pmt": 5.81, "rate": 4.81, "cy": 26, "years": 7}, {"type": "FV", "pmt": 2386.62, "rate": 2.11, "cy": 1, "years": 1}, {"type": "FV", "pmt": 671.34, "rate": 2.73, "cy": 1, "years": 6}, {"type": "PV", "pmt": 1503.09, "rate": 5.2, "cy": 2, "years": 2}, {"type": "PV", "pmt": 32.14, "rate": 4.81, "cy": 26, "years": 9.0}, {"type": "PV", "pmt": 458.23, "rate": 2.54, "cy": 4, "years": 5}, {"type": "INT_EARNED", "pmt": 23529.06, "rate": 12.19, "cy": 1, "years": 3}, {"type": "INT_EARNED", "pmt": 41.54, "rate": 6.57, "cy": 4, "years": 11}, {"type": "INT_EARNED", "pmt": 89.1, "rate": 5.1, "cy": 12, "years": 8}, {"type": "INT_PAID", "pmt": 1788.0, "rate": 3.7, "cy": 12, "years": 3}, {"type": "INT_PAID", "pmt": 5531.0, "rate": 2.02, "cy": 26, "years": 2}, {"type": "INT_PAID", "pmt": 3792.0, "rate": 6.23, "cy": 1, "years": 8}]}, "A4": {"q": ["Nuna and Anthony invest $68.00 every 3 months into an RESP earning 1.74%/a compounded quarterly to help pay for their children's future university expenses. What will they have saved up after 6 years, when their son is ready to study mathematics at Brock University?", "Yohan used to spend $117.57 every 6 months at Timmies, but has since kicked his caffeine addiction and chosen to invest this money into an account earning 2.53% annual interest, compounded semi-annually. How much money will he have saved up after 8 years?", "Karla spends exactly $15.50 every 2 weeks on lottery tickets. If all her lottery money is drawn from a line of credit, charging 1.14% annual interest, compounded biweekly, what would her debt total to after ten years?", "Luis is converting his RRSP into an income fund. He would like to receive $164.93 every 3 months for the next eleven years. The interest rate is 4.75% per year, compounded quarterly. How much must Luis convert now to pay for the annuity?", "Stuart plans to withdraw $363.33 every 6 months for 11 years from an account that earns 4.15% interest, compounded semi-annually. Determine the present value of the annuity.", "Future Electronics is promoting the sale of their Blu-ray players by offering \"no money down and 20 equal semi-annual payments of $525.75\". The interest charged is 6.7% per year, compounded semi-annually. Determine the equivalent cash price of the Blu-ray player.", "Biff and Angela want to start saving early for their children's education. If they make quarterly payments of $2,672.99 into an RESP paying 6.54% interest compounded quarterly, how much interest will they have earned after five years?", "Since she was 9 years old, Tiffany has faithfully been depositing $9,287.40 annually into a fund earning 11.98% interest, compounded annually. She is now Eleven. How much interest has she earned in total?", "How much interest does Matthew earn making quarterly payments of $190.17, compounded quarterly for 8 years, if the account earns an annual interest rate of 7.07%?", "Toby borrowed a sum of money for a major purchase. He must make semi-annual payments of $15,967.00 for the next 4 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 1.5% interest, compounded semi-annually.", "Sue must begin repaying the government for her student loan. She will have biweekly payments of $332.00 automatically withdrawn from her bank account. The interest rate on the loan is 2.86%, compounded biweekly. How much interest will she have paid the government when her loan is paid off in seven years?", "Connor and Sally took their kids to Disney Land 10 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $204.00 monthly payments, and were charged 6.67% interest, compounded monthly?"], "a": [1716.31, 2070.57, 4267.7, 5626.87, 6365.48, 7574.61, 9177.92, 1112.63, 2003.67, 4205.5, 5691.41, 6650.15], "g": "4666b4b4b4b4b6b4b4b4b4b4b4b66b4b66b4b466b6b66b4b46b4b46b4b4b4b4b4b4b4666b4b66b4b4b4b4b46b4b466b4b46b", "m": [{"type": "FV", "pmt": 68.0, "rate": 1.74, "cy": 4, "years": 6}, {"type": "FV", "pmt": 117.57, "rate": 2.53, "cy": 2, "years": 8}, {"type": "FV", "pmt": 15.5, "rate": 1.14, "cy": 26, "years": 10}, {"type": "PV", "pmt": 164.93, "rate": 4.75, "cy": 4, "years": 11}, {"type": "PV", "pmt": 363.33, "rate": 4.15, "cy": 2, "years": 11}, {"type": "PV", "pmt": 525.75, "rate": 6.7, "cy": 2, "years": 10.0}, {"type": "INT_EARNED", "pmt": 2672.99, "rate": 6.54, "cy": 4, "years": 5}, {"type": "INT_EARNED", "pmt": 9287.4, "rate": 11.98, "cy": 1, "years": 2}, {"type": "INT_EARNED", "pmt": 190.17, "rate": 7.07, "cy": 4, "years": 8}, {"type": "INT_PAID", "pmt": 15967.0, "rate": 1.5, "cy": 2, "years": 4}, {"type": "INT_PAID", "pmt": 332.0, "rate": 2.86, "cy": 26, "years": 7}, {"type": "INT_PAID", "pmt": 204.0, "rate": 6.67, "cy": 12, "years": 10}]}, "B4": {"q": ["Dakota used to spend $130.56 every year at Timmies, but has since kicked his caffeine addiction and chosen to invest this money into an account earning 1.25% annual interest, compounded annually. How much money will he have saved up after 11 years?", "Connor is a server at a high-end winery/restaurant. He invests $203.63 of his annual tips into a growth fund that earns 6.5%/a compounded annually. After ten years, how much will the fund be worth?", "How much money will Jevon have saved for university in 11 years if he deposits $78.58 every 3 months, earning 4.73%/a compounded quarterly?", "Daija wins the grand prize in a charity fundraiser contest. She will receive $1,527.01 every 6 months for 2 years. How much money is needed to fund Daija's prize if the charity plans to draw from an account that pays 2.73% annual interest, compounded semi-annually?", "Cliff is converting his RRSP into an income fund. He would like to receive $639.89 every 3 months for the next three years. The interest rate is 4.03% per year, compounded quarterly. How much must Cliff convert now to pay for the annuity?", "Determine the present value Seyram needs in his account if he wants to receive annual payments of $2,876.61 for the next three years, while he studies fine art internationally. His account earns interest at 5.86%/a, compounded annually.", "Since she was 9 years old, Crystal has faithfully been depositing $4,111.47 quarterly into a fund earning 12.28% interest, compounded quarterly. She is now Twelve. How much interest has she earned in total?", "How much interest does Isaiah earn making biweekly payments of $14.39, compounded biweekly for 7 years, if the account earns an annual interest rate of 14.2%?", "Trevor is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $1,145.36 away semi-annually into an account that earns 8.51% interest, compounded semi-annually. How much interest will he have earned by the time he gets married five years from now?", "Emy must begin repaying the government for her student loan. She will have biweekly payments of $284.00 automatically withdrawn from her bank account. The interest rate on the loan is 1.41%, compounded biweekly. How much interest will she have paid the government when her loan is paid off in nine years?", "George and Emily took their kids to Disney Land 6 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $1,198.00 quarterly payments, and were charged 6.26% interest, compounded quarterly?", "To pay off a home renovation, Melissa will make monthly payments of $799.00 at 1.53%, compounded monthly for the next ten years. How much will she have paid in interest?"], "a": [1529.37, 2747.87, 4501.52, 5905.16, 7198.6, 7709.17, 9245.05, 1846.26, 2461.43, 4059.65, 4935.75, 7027.04], "g": "01802928180780292892478029289247817928924791792812479279281267927028124792901818b0292781814792902928", "m": [{"type": "FV", "pmt": 130.56, "rate": 1.25, "cy": 1, "years": 11}, {"type": "FV", "pmt": 203.63, "rate": 6.5, "cy": 1, "years": 10}, {"type": "FV", "pmt": 78.58, "rate": 4.73, "cy": 4, "years": 11}, {"type": "PV", "pmt": 1527.01, "rate": 2.73, "cy": 2, "years": 2}, {"type": "PV", "pmt": 639.89, "rate": 4.03, "cy": 4, "years": 3}, {"type": "PV", "pmt": 2876.61, "rate": 5.86, "cy": 1, "years": 3}, {"type": "INT_EARNED", "pmt": 4111.47, "rate": 12.28, "cy": 4, "years": 3}, {"type": "INT_EARNED", "pmt": 14.39, "rate": 14.2, "cy": 26, "years": 7}, {"type": "INT_EARNED", "pmt": 1145.36, "rate": 8.51, "cy": 2, "years": 5}, {"type": "INT_PAID", "pmt": 284.0, "rate": 1.41, "cy": 26, "years": 9}, {"type": "INT_PAID", "pmt": 1198.0, "rate": 6.26, "cy": 4, "years": 6}, {"type": "INT_PAID", "pmt": 799.0, "rate": 1.53, "cy": 12, "years": 10}]}, "C4": {"q": ["Beatrice gets a good job and vows to invest $10.94 at the end of every month in an account that pays 1.45% interest annually, compounded monthly. How much would this investment grow to after eleven years?", "Determine the future value for $9.52 deposited and compounded biweekly at 2.69%/a for 8 years.", "How much money will Darryl have saved for university in 4 years if he deposits $38.70 every 2 weeks, earning 3.01%/a compounded biweekly?", "Determine the present value Christian needs in his account if he wants to receive semi-annual payments of $917.41 for the next three years, while he studies fine art internationally. His account earns interest at 4.43%/a, compounded semi-annually.", "Future Electronics is promoting the sale of their Blu-ray players by offering \"no money down and 7 equal annual payments of $1,059.52\". The interest charged is 1.59% per year, compounded annually. Determine the equivalent cash price of the Blu-ray player.", "Chuck plans to withdraw $72.41 every month for 11 years from an account that earns 2.69% interest, compounded monthly. Determine the present value of the annuity.", "Since she was 9 years old, Kendra has faithfully been depositing $9,304.00 semi-annually into a fund earning 12.67% interest, compounded semi-annually. She is now Twelve. How much interest has she earned in total?", "Stuart and Shendrita want to start saving early for their children's education. If they make monthly payments of $87.57 into an RESP paying 6.9% interest compounded monthly, how much interest will they have earned after five years?", "Xavier is a recent college graduate and just landed a job. Still single, he plans to save his money while he can, putting $44.41 away monthly into an account that earns 7.26% interest, compounded monthly. How much interest will he have earned by the time he gets married eleven years from now?", "To pay off a home renovation, Emy will make quarterly payments of $5,267.00 at 2.4%, compounded quarterly for the next four years. How much will she have paid in interest?", "Clarence and Melissa took their kids to Disney Land 7 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $1,278.00 quarterly payments, and were charged 4.87% interest, compounded quarterly?", "Junetta must begin repaying the government for her student loan. She will have biweekly payments of $538.00 automatically withdrawn from her bank account. The interest rate on the loan is 3.83%, compounded biweekly. How much interest will she have paid the government when her loan is paid off in five years?"], "a": [1564.6, 2208.1, 4274.49, 5101.73, 6966.58, 8265.78, 9624.3, 998.99, 3071.9, 4147.45, 5615.37, 6331.48], "g": "04b028179276b078079276b47079290466b0292907b4b0707027b4b4792927b6b4702917b4b4b47017b466b4b01804b4b66b", "m": [{"type": "FV", "pmt": 10.94, "rate": 1.45, "cy": 12, "years": 11}, {"type": "FV", "pmt": 9.52, "rate": 2.69, "cy": 26, "years": 8}, {"type": "FV", "pmt": 38.7, "rate": 3.01, "cy": 26, "years": 4}, {"type": "PV", "pmt": 917.41, "rate": 4.43, "cy": 2, "years": 3}, {"type": "PV", "pmt": 1059.52, "rate": 1.59, "cy": 1, "years": 7.0}, {"type": "PV", "pmt": 72.41, "rate": 2.69, "cy": 12, "years": 11}, {"type": "INT_EARNED", "pmt": 9304.0, "rate": 12.67, "cy": 2, "years": 3}, {"type": "INT_EARNED", "pmt": 87.57, "rate": 6.9, "cy": 12, "years": 5}, {"type": "INT_EARNED", "pmt": 44.41, "rate": 7.26, "cy": 12, "years": 11}, {"type": "INT_PAID", "pmt": 5267.0, "rate": 2.4, "cy": 4, "years": 4}, {"type": "INT_PAID", "pmt": 1278.0, "rate": 4.87, "cy": 4, "years": 7}, {"type": "INT_PAID", "pmt": 538.0, "rate": 3.83, "cy": 26, "years": 5}]}, "D4": {"q": ["Marilyn spends exactly $85.81 every 3 months on lottery tickets. If all her lottery money is drawn from a line of credit, charging 4.62% annual interest, compounded quarterly, what would her debt total to after four years?", "Ross used to spend $293.85 every year at Timmies, but has since kicked his caffeine addiction and chosen to invest this money into an account earning 4.46% annual interest, compounded annually. How much money will he have saved up after 9 years?", "Evelyn and Cam invest $1,807.89 every 6 months into an RESP earning 1.26%/a compounded semi-annually to help pay for their children's future university expenses. What will they have saved up after 1 year, when their son is ready to study mathematics at Brock University?", "Zedrick is converting his RRSP into an income fund. He would like to receive $28.13 every 2 weeks for the next eight years. The interest rate is 4.45% per year, compounded biweekly. How much must Zedrick convert now to pay for the annuity?", "Determine the present value Darryl needs in his account if he wants to receive quarterly payments of $348.93 for the next six years, while he studies fine art internationally. His account earns interest at 5.97%/a, compounded quarterly.", "What initial balance must Karla have in her savings account in order to support annual withdrawals of $8,479.47 at 1.19%/a, compounded annually, for the next 1 year while she backpacks around Europe?", "How much interest does Sydiem earn making monthly payments of $235.68, compounded monthly for 6 years, if the account earns an annual interest rate of 14.2%?", "Since she was 9 years old, Beatrice has faithfully been depositing $1,773.47 quarterly into a fund earning 11.48% interest, compounded quarterly. She is now Eleven. How much interest has she earned in total?", "Ferguson and Betty want to start saving early for their children's education. If they make quarterly payments of $204.96 into an RESP paying 5.93% interest compounded quarterly, how much interest will they have earned after ten years?", "Cam borrowed a sum of money for a major purchase. He must make quarterly payments of $4,637.00 for the next 3 years to pay off the loan. Calculate the total interest he will pay, if the loan charges 4.45% interest, compounded quarterly.", "To pay off a home renovation, Mesgana will make annual payments of $6,683.00 at 1.31%, compounded annually for the next ten years. How much will she have paid in interest?", "Mudasir and Nuna took their kids to Disney Land 11 years ago, but have only now finished paying off the credit card debt! How much interest did they pay in all, if they made $1,328.00 semi-annual payments, and were charged 4.76% interest, compounded semi-annually?"], "a": [1498.55, 3168.99, 3627.17, 4919.38, 6995.3, 8379.75, 9572.62, 1509.97, 2883.26, 3823.27, 4573.15, 6675.09], "g": "270792807b29292928049292929176929292907670292907049270707804929292917b29292927047070707046b46b4b66b4", "m": [{"type": "FV", "pmt": 85.81, "rate": 4.62, "cy": 4, "years": 4}, {"type": "FV", "pmt": 293.85, "rate": 4.46, "cy": 1, "years": 9}, {"type": "FV", "pmt": 1807.89, "rate": 1.26, "cy": 2, "years": 1}, {"type": "PV", "pmt": 28.13, "rate": 4.45, "cy": 26, "years": 8}, {"type": "PV", "pmt": 348.93, "rate": 5.97, "cy": 4, "years": 6}, {"type": "PV", "pmt": 8479.47, "rate": 1.19, "cy": 1, "years": 1}, {"type": "INT_EARNED", "pmt": 235.68, "rate": 14.2, "cy": 12, "years": 6}, {"type": "INT_EARNED", "pmt": 1773.47, "rate": 11.48, "cy": 4, "years": 2}, {"type": "INT_EARNED", "pmt": 204.96, "rate": 5.93, "cy": 4, "years": 10}, {"type": "INT_PAID", "pmt": 4637.0, "rate": 4.45, "cy": 4, "years": 3}, {"type": "INT_PAID", "pmt": 6683.0, "rate": 1.31, "cy": 1, "years": 10}, {"type": "INT_PAID", "pmt": 1328.0, "rate": 4.76, "cy": 2, "years": 11}]}};
+
+
+// ============================================================================
+// Storage layer
+// ============================================================================
+const LS_PREFIX = 'mosaic:';
+const LS_SIGNED_IN = LS_PREFIX + 'signedInStudent';
+
+async function sharedGet(key) {
+  try {
+    if (window.storage && typeof window.storage.get === 'function') {
+      try { const r = await window.storage.get(key, true); return r ? JSON.parse(r.value) : null; }
+      catch { return null; }
+    }
+  } catch {}
+  const raw = localStorage.getItem(LS_PREFIX + key);
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function sharedSet(key, value) {
+  try {
+    if (window.storage && typeof window.storage.set === 'function') {
+      await window.storage.set(key, JSON.stringify(value), true);
+      return;
+    }
+  } catch {}
+  localStorage.setItem(LS_PREFIX + key, JSON.stringify(value));
+}
+
+async function sharedDelete(key) {
+  try {
+    if (window.storage && typeof window.storage.delete === 'function') {
+      await window.storage.delete(key, true);
+      return;
+    }
+  } catch {}
+  localStorage.removeItem(LS_PREFIX + key);
+}
+
+async function listStudents() {
+  const out = [];
+  try {
+    if (window.storage && typeof window.storage.list === 'function') {
+      const r = await window.storage.list('stu:', true);
+      const keys = r && r.keys ? r.keys : [];
+      for (const key of keys) {
+        try {
+          const r2 = await window.storage.get(key, true);
+          if (r2) out.push(JSON.parse(r2.value));
+        } catch {}
+      }
+      return out;
+    }
+  } catch {}
+  // localStorage fallback
+  const sharedPrefix = LS_PREFIX + 'stu:';
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(sharedPrefix)) {
+      try { out.push(JSON.parse(localStorage.getItem(k))); } catch {}
+    }
+  }
+  return out;
+}
+
+// ============================================================================
+// Helpers
+// ============================================================================
+function $(sel, root) { return (root || document).querySelector(sel); }
+function el(tag, attrs, ...children) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.setAttribute('style', v);
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else if (v != null) e.setAttribute(k, v);
+  }
+  for (const c of children) {
+    if (c == null) continue;
+    if (typeof c === 'string' || typeof c === 'number') e.appendChild(document.createTextNode(String(c)));
+    else e.appendChild(c);
+  }
+  return e;
+}
+function decodeGrid(str) { return Array.from(str).map(c => parseInt(c, 16)); }
+function parseAnswer(raw) {
+  if (raw == null) return null;
+  const cleaned = String(raw).replace(/[$,\s]/g, '');
+  if (!cleaned) return null;
+  const n = parseFloat(cleaned);
+  return isNaN(n) ? null : n;
+}
+function isCorrect(entered, correct) {
+  if (entered == null) return false;
+  return Math.abs(entered - correct) <= TOL;
+}
+function colorForQ(qIdx) { return COLORS[QC[qIdx]]; }
+function textColorFor(hex) {
+  const h = hex.replace('#', '');
+  const r = parseInt(h.slice(0,2), 16), g = parseInt(h.slice(2,4), 16), b = parseInt(h.slice(4,6), 16);
+  return (0.299*r + 0.587*g + 0.114*b) / 255 > 0.6 ? '#1a1f2e' : '#ffffff';
+}
+function freqLabel(cy) {
+  return ({1:'annually', 2:'semi-annually', 4:'quarterly', 12:'monthly', 26:'biweekly'})[cy] || cy + ' times/year';
+}
+function totalHintsUsed(student) {
+  if (!student || !student.hints) return 0;
+  return student.hints.reduce((a, b) => a + b, 0);
+}
+function studentCorrectCount(student) {
+  if (!student) return 0;
+  const sheet = SHEETS[student.sheetId];
+  if (!sheet) return 0;
+  return student.answers.filter((a, i) => isCorrect(a, sheet.a[i])).length;
+}
+function isStudentComplete(student) {
+  return student && studentCorrectCount(student) === 12;
+}
+// Aggregate: which question indices have been correctly answered by ANY student assigned to this sheet
+function aggregateCorrectIndices(sid, allStudents) {
+  const set = new Set();
+  for (const s of allStudents) {
+    if (s.sheetId !== sid) continue;
+    const sheet = SHEETS[sid];
+    for (let i = 0; i < 12; i++) {
+      if (isCorrect(s.answers[i], sheet.a[i])) set.add(i);
+    }
+  }
+  return set;
+}
+function isSheetMosaicComplete(sid, allStudents) {
+  return aggregateCorrectIndices(sid, allStudents).size === 12;
+}
+function countStudentsOnSheet(sid, allStudents) {
+  return allStudents.filter(s => s.sheetId === sid).length;
+}
+
+// ============================================================================
+// Student management
+// ============================================================================
+function getSignedInNumber() { return localStorage.getItem(LS_SIGNED_IN); }
+function setSignedInNumber(num) { localStorage.setItem(LS_SIGNED_IN, num); }
+function clearSignedIn() { localStorage.removeItem(LS_SIGNED_IN); }
+
+async function getCurrentStudent() {
+  const num = getSignedInNumber();
+  if (!num) return null;
+  return await sharedGet('stu:' + num);
+}
+
+async function saveStudent(student) {
+  student.updated = Date.now();
+  await sharedSet('stu:' + student.number, student);
+}
+
+function newStudentRecord(name, number, sheetId) {
+  return {
+    number: String(number),
+    name: String(name),
+    sheetId,
+    answers: new Array(12).fill(null),
+    hints: new Array(12).fill(0),
+    joinedAt: Date.now(),
+    updated: Date.now(),
+  };
+}
+
+function pickAssignment(allStudents, excludeNumber) {
+  // Count claims per sheet, excluding the new/current student
+  const counts = {};
+  for (const sid of SHEET_IDS) counts[sid] = 0;
+  for (const s of allStudents) {
+    if (s.number === excludeNumber) continue;
+    if (counts[s.sheetId] !== undefined) counts[s.sheetId]++;
+  }
+  // Find the sheet with the fewest claims; tie-break in SHEET_IDS order
+  let best = SHEET_IDS[0];
+  for (const sid of SHEET_IDS) {
+    if (counts[sid] < counts[best]) best = sid;
+  }
+  return best;
+}
+
+async function signIn(name, number) {
+  name = name.trim();
+  number = String(number).trim();
+  if (!name) throw new Error('Please enter your full name.');
+  if (!number) throw new Error('Please enter your student number.');
+  // Check if record exists
+  let student = await sharedGet('stu:' + number);
+  if (student) {
+    // Returning student — keep their sheet, update name if changed
+    if (student.name !== name) {
+      student.name = name;
+      await saveStudent(student);
+    }
+  } else {
+    // New student — assign a sheet
+    const all = await listStudents();
+    const sheetId = pickAssignment(all, number);
+    student = newStudentRecord(name, number, sheetId);
+    await saveStudent(student);
+  }
+  setSignedInNumber(number);
+  return student;
+}
+
+async function reassignStudent(number, newSheetId) {
+  const s = await sharedGet('stu:' + number);
+  if (!s) return;
+  s.sheetId = newSheetId;
+  s.answers = new Array(12).fill(null);
+  s.hints = new Array(12).fill(0);
+  await saveStudent(s);
+}
+
+async function resetStudent(number) {
+  const s = await sharedGet('stu:' + number);
+  if (!s) return;
+  s.answers = new Array(12).fill(null);
+  s.hints = new Array(12).fill(0);
+  await saveStudent(s);
+}
+
+async function resetStudentHints(number) {
+  const s = await sharedGet('stu:' + number);
+  if (!s) return;
+  s.hints = new Array(12).fill(0);
+  await saveStudent(s);
+}
+
+async function deleteStudent(number) {
+  await sharedDelete('stu:' + number);
+}
+
+// ============================================================================
+// Hint generation
+// ============================================================================
+function hintLevel1(meta) {
+  const t = meta.type;
+  if (t === 'FV') return 'This is a <strong>future value of an annuity</strong> problem. You\'re making regular deposits; find the total balance at the end.';
+  if (t === 'PV') return 'This is a <strong>present value of an annuity</strong> problem. Find the lump sum needed now to fund a stream of future payments or withdrawals.';
+  if (t === 'INT_EARNED') return 'This is a <strong>two-step interest-earned</strong> problem. First find the future value (FV) of the annuity, then subtract the total deposits (PMT × N) to get the interest earned.';
+  if (t === 'INT_PAID') return 'This is a <strong>two-step interest-paid</strong> problem. First find the present value (PV) of the loan — the amount borrowed. Then total payments (PMT × N) minus PV gives the total interest paid.';
+  return '';
+}
+
+function hintLevel2(meta) {
+  const N = Math.round(meta.years * meta.cy);
+  const totalPay = (meta.pmt * N).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  let html = 'Identify the variables:<ul>';
+  html += `<li><strong>PMT</strong> (payment) = <code>$${meta.pmt}</code></li>`;
+  html += `<li><strong>Annual rate</strong> = <code>${meta.rate}%</code></li>`;
+  html += `<li><strong>Compounded ${freqLabel(meta.cy)}</strong> → C/Y = <code>${meta.cy}</code></li>`;
+  html += `<li><strong>Time</strong> = <code>${meta.years} year${meta.years === 1 ? '' : 's'}</code></li>`;
+  html += `<li><strong>N</strong> (total periods) = ${meta.years} × ${meta.cy} = <code>${N}</code></li>`;
+  if (meta.type === 'INT_EARNED' || meta.type === 'INT_PAID') {
+    html += `<li><strong>PMT × N</strong> = $${meta.pmt} × ${N} = <code>$${totalPay}</code> (you\'ll need this for step 2)</li>`;
+  }
+  html += '</ul>';
+  return html;
+}
+
+function hintLevel3(meta) {
+  const N = Math.round(meta.years * meta.cy);
+  const totalPay = (meta.pmt * N).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const t = meta.type;
+  let html = 'Open the <a href="' + TVM_URL + '" target="_blank" rel="noopener"><strong>TVM Solver</strong> ↗</a> and enter:<ul>';
+  html += `<li>N = <code>${N}</code></li>`;
+  html += `<li>I/Y = <code>${meta.rate}</code></li>`;
+  if (t === 'FV' || t === 'INT_EARNED') {
+    html += `<li>PV = <code>0</code></li>`;
+    html += `<li>PMT = <code>${meta.pmt}</code></li>`;
+    html += `<li>FV = <kbd>solve</kbd></li>`;
+  } else {
+    html += `<li>PMT = <code>${meta.pmt}</code></li>`;
+    html += `<li>FV = <code>0</code></li>`;
+    html += `<li>PV = <kbd>solve</kbd></li>`;
+  }
+  html += `<li>P/Y = <code>${meta.cy}</code>, C/Y = <code>${meta.cy}</code></li>`;
+  html += '</ul>';
+  if (t === 'INT_EARNED') {
+    html += `<p style="margin:8px 0 0">Then: <strong>Interest = FV − (PMT × N)</strong> = FV − $${totalPay}</p>`;
+  } else if (t === 'INT_PAID') {
+    html += `<p style="margin:8px 0 0">Then: <strong>Interest = (PMT × N) − PV</strong> = $${totalPay} − PV</p>`;
+  } else {
+    html += `<p style="margin:8px 0 0">The answer is your FV (for an FV problem) or PV (for a PV problem). Enter that value in the answer box.</p>`;
+  }
+  return html;
+}
+
+// ============================================================================
+// Routing
+// ============================================================================
+function getRoute() {
+  const h = location.hash || '#home';
+  if (h === '#sheet') return {view: 'sheet'};
+  if (h === '#teacher') return {view: 'teacher'};
+  return {view: 'home'};
+}
+window.addEventListener('hashchange', render);
+window.addEventListener('load', render);
+
+async function render() {
+  const route = getRoute();
+  const student = await getCurrentStudent();
+  renderTopnav(route, student);
+
+  $('#view-home').classList.add('hidden');
+  $('#view-student').classList.add('hidden');
+  $('#view-teacher').classList.add('hidden');
+
+  if (route.view === 'sheet') {
+    if (!student) {
+      location.hash = '#home';
+      return;
+    }
+    $('#crumb').textContent = '/ Section ' + student.sheetId;
+    await renderStudent(student);
+    $('#view-student').classList.remove('hidden');
+  } else if (route.view === 'teacher') {
+    $('#crumb').textContent = '/ Teacher View';
+    await renderTeacher();
+    $('#view-teacher').classList.remove('hidden');
+  } else {
+    $('#crumb').textContent = '';
+    await renderHome(student);
+    $('#view-home').classList.remove('hidden');
+  }
+  window.scrollTo(0, 0);
+}
+
+function renderTopnav(route, student) {
+  const nav = $('#topnav');
+  nav.innerHTML = '';
+  nav.appendChild(el('a', {href: '#home', class: route.view === 'home' ? 'active' : ''}, 'Home'));
+  if (student) {
+    nav.appendChild(el('a', {href: '#sheet', class: route.view === 'sheet' ? 'active' : ''}, 'My Section'));
+  }
+  nav.appendChild(el('a', {href: '#teacher', class: route.view === 'teacher' ? 'active' : ''}, 'Teacher View'));
+  if (student) {
+    nav.appendChild(el('span', {class: 'signed-in-as'}, student.name + ' (' + student.sheetId + ')'));
+    nav.appendChild(el('button', {onclick: async () => {
+      if (confirm('Sign out? Your progress is saved — you can sign back in with your student number to continue.')) {
+        clearSignedIn();
+        location.hash = '#home';
+        await render();
+      }
+    }}, 'Sign out'));
+  }
+}
+
+// ============================================================================
+// Home view
+// ============================================================================
+async function renderHome(student) {
+  const container = $('#view-home');
+  container.innerHTML = '';
+  const all = await listStudents();
+  const sectionsComplete = SHEET_IDS.filter(sid => isSheetMosaicComplete(sid, all)).length;
+
+  // Hero
+  const giraffeHTML = $('#giraffe-template').innerHTML;
+  const hero = el('div', {class: 'hero'});
+  const heroText = el('div', {class: 'hero-text'});
+  heroText.appendChild(el('div', {class: 'eyebrow'}, 'MAP4C · Personal Finance'));
+  heroText.appendChild(el('h1', null, 'Colouring by Annuities'));
+  heroText.appendChild(el('div', {class: 'tagline'},
+    'A 16-section mosaic of a sleepy giraffe. Solve 12 annuity problems on your assigned section using the class TVM solver — your tiles colour in as you go. When the whole class finishes, the giraffe wakes up.'
+  ));
+  heroText.appendChild(el('div', {class: 'progress-summary'},
+    document.createTextNode('Class mosaic: '),
+    el('strong', null, sectionsComplete + ' / 16'),
+    document.createTextNode(' sections complete')
+  ));
+  hero.appendChild(heroText);
+  const heroVisual = el('div');
+  heroVisual.innerHTML = giraffeHTML;
+  hero.appendChild(heroVisual);
+  container.appendChild(hero);
+
+  // Sign-in OR welcome-back card
+  if (student) {
+    container.appendChild(buildWelcomeCard(student, all));
+  } else {
+    container.appendChild(buildSigninCard());
+  }
+
+  // Tools row
+  const tools = el('div', {class: 'home-section'});
+  tools.appendChild(el('div', {class: 'section-title'}, el('h2', null, 'Tools & info')));
+  const toolsRow = el('div', {class: 'tools-row'});
+  toolsRow.appendChild(el('a', {href: TVM_URL, target: '_blank', rel: 'noopener', class: 'tool-link'},
+    el('span', {class: 'ico'}, '🧮'),
+    el('div', null,
+      el('strong', null, 'MAP4C TVM Solver'),
+      el('div', {class: 'sub'}, 'Open the class calculator')
+    )
+  ));
+  toolsRow.appendChild(el('a', {href: '#teacher', class: 'tool-link'},
+    el('span', {class: 'ico'}, '👨\u200d🏫'),
+    el('div', null,
+      el('strong', null, 'Teacher View'),
+      el('div', {class: 'sub'}, 'Class roster & mosaic progress')
+    )
+  ));
+  tools.appendChild(toolsRow);
+
+  const totalCorrect = all.reduce((acc, s) => acc + studentCorrectCount(s), 0);
+  const info = el('div', {class: 'info-grid'});
+  info.appendChild(infoTile('Answer tolerance', '±$' + TOL.toFixed(2)));
+  info.appendChild(infoTile('Hint budget', HINT_BUDGET + ' per student'));
+  info.appendChild(infoTile('Students signed in', String(all.length)));
+  info.appendChild(infoTile('Questions solved', totalCorrect));
+  tools.appendChild(info);
+  container.appendChild(tools);
+}
+
+function infoTile(label, value) {
+  return el('div', {class: 'info-tile'},
+    el('div', {class: 'label'}, label),
+    el('div', {class: 'value'}, value)
+  );
+}
+
+function buildSigninCard() {
+  const card = el('div', {class: 'signin-card'});
+  card.appendChild(el('h2', null, 'Sign in to start'));
+  card.appendChild(el('div', {class: 'subtitle'},
+    'Enter your full name and student number. You\'ll be assigned a section automatically.'
+  ));
+  const errorSlot = el('div', {id: 'signin-error-slot'});
+  card.appendChild(errorSlot);
+  const form = el('div', {class: 'signin-form'});
+  const nameDiv = el('div');
+  nameDiv.appendChild(el('label', {for: 'in-name'}, 'Full name'));
+  const nameInput = el('input', {type: 'text', id: 'in-name', autocomplete: 'name', placeholder: 'e.g. Jane Doe'});
+  nameDiv.appendChild(nameInput);
+  form.appendChild(nameDiv);
+  const numDiv = el('div');
+  numDiv.appendChild(el('label', {for: 'in-num'}, 'Student number'));
+  const numInput = el('input', {type: 'text', id: 'in-num', autocomplete: 'username', inputmode: 'numeric', placeholder: 'e.g. 1234567'});
+  numDiv.appendChild(numInput);
+  form.appendChild(numDiv);
+  const actionsDiv = el('div', {class: 'actions'});
+  const submit = el('button', {class: 'primary', onclick: handleSubmit}, 'Get my section');
+  actionsDiv.appendChild(submit);
+  form.appendChild(actionsDiv);
+  card.appendChild(form);
+
+  async function handleSubmit() {
+    errorSlot.innerHTML = '';
+    try {
+      const student = await signIn(nameInput.value, numInput.value);
+      // Show confirmation flash then redirect
+      submit.textContent = '✓ Assigned to Section ' + student.sheetId + ' — loading…';
+      submit.disabled = true;
+      setTimeout(() => { location.hash = '#sheet'; }, 400);
+    } catch (e) {
+      errorSlot.innerHTML = '';
+      errorSlot.appendChild(el('div', {class: 'signin-error'}, e.message));
+    }
+  }
+
+  // Submit on Enter
+  [nameInput, numInput].forEach(inp => {
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') handleSubmit(); });
+  });
+  setTimeout(() => nameInput.focus(), 50);
+  return card;
+}
+
+function buildWelcomeCard(student, allStudents) {
+  const sheet = SHEETS[student.sheetId];
+  const correctN = studentCorrectCount(student);
+  const hintsUsed = totalHintsUsed(student);
+  const complete = isStudentComplete(student);
+
+  const card = el('div', {class: 'welcome-card'});
+  card.appendChild(el('h2', null, 'Welcome back, ' + student.name.split(' ')[0] + '!'));
+  card.appendChild(el('div', {class: 'assignment'},
+    document.createTextNode('You\'re working on'),
+    el('strong', null, 'Section ' + student.sheetId)
+  ));
+  card.appendChild(el('div', {class: 'stats'},
+    el('div', null, document.createTextNode('Progress: '), el('strong', null, correctN + ' / 12')),
+    el('div', null, document.createTextNode('Hints used: '), el('strong', null, hintsUsed + ' / ' + HINT_BUDGET)),
+    complete ? el('div', null, el('strong', {style: 'color: var(--accent-dark);'}, '✓ Section complete')) : null
+  ));
+  const actions = el('div', {class: 'actions'});
+  actions.appendChild(el('a', {href: '#sheet'},
+    el('button', {class: 'primary'}, complete ? 'Review my section →' : 'Continue →')
+  ));
+  card.appendChild(actions);
+  return card;
+}
+
+// ============================================================================
+// Student view
+// ============================================================================
+async function renderStudent(student) {
+  const sheet = SHEETS[student.sheetId];
+  const container = $('#view-student');
+  container.innerHTML = '';
+
+  const card = el('div', {class: 'card'});
+
+  // Header
+  const header = el('div', {class: 'student-header'});
+  header.appendChild(el('span', {class: 'badge'}, student.sheetId));
+  const who = el('div', {class: 'who'});
+  who.appendChild(el('div', {class: 'nm'}, student.name));
+  who.appendChild(el('div', {class: 'num'}, '#' + student.number));
+  header.appendChild(who);
+  const rightWrap = el('div', {class: 'right'});
+  rightWrap.appendChild(el('a', {href: TVM_URL, target: '_blank', rel: 'noopener', class: 'tool-link',
+    style: 'padding: 6px 12px; font-size: 13px;'},
+    el('span', {class: 'ico'}, '🧮'),
+    el('strong', null, 'TVM Solver')
+  ));
+  const hintCounter = el('div', {class: 'hint-counter', id: 'hint-counter'});
+  rightWrap.appendChild(hintCounter);
+  const progressText = el('div', {class: 'progress-text', id: 'progress-text'});
+  rightWrap.appendChild(progressText);
+  header.appendChild(rightWrap);
+  card.appendChild(header);
+
+  // Layout
+  const layout = el('div', {class: 'student-layout'});
+
+  // Left: questions
+  const qList = el('div', {class: 'questions'});
+  for (let i = 0; i < 12; i++) {
+    qList.appendChild(buildQuestionCard(i));
+  }
+  layout.appendChild(qList);
+
+  // Right: grid + legend
+  const gridWrap = el('div', {class: 'grid-wrap'});
+  gridWrap.appendChild(el('div', {class: 'grid-title'}, 'Your section · ' + student.sheetId));
+  const grid = el('div', {class: 'grid', id: 'student-grid'});
+  const cells = decodeGrid(sheet.g);
+  for (let i = 0; i < 100; i++) {
+    grid.appendChild(el('div', {class: 'grid-cell', 'data-qidx': String(cells[i])}));
+  }
+  gridWrap.appendChild(grid);
+
+  const legend = el('div', {class: 'color-legend'});
+  const seen = new Set();
+  for (const c of QC) {
+    if (seen.has(c)) continue;
+    seen.add(c);
+    legend.appendChild(el('div', {class: 'chip'},
+      el('div', {class: 'swatch', style: 'background: ' + COLORS[c].hex + ';'}),
+      el('span', null, COLORS[c].name)
+    ));
+  }
+  gridWrap.appendChild(legend);
+  gridWrap.appendChild(el('div', {id: 'complete-banner-slot'}));
+
+  layout.appendChild(gridWrap);
+  card.appendChild(layout);
+  container.appendChild(card);
+
+  refreshAll();
+
+  function refreshAll() {
+    const used = totalHintsUsed(student);
+    const remaining = Math.max(0, HINT_BUDGET - used);
+    hintCounter.className = 'hint-counter' + (remaining === 0 ? ' empty' : '');
+    hintCounter.innerHTML = '';
+    hintCounter.appendChild(el('span', null, 'Hints: '));
+    hintCounter.appendChild(el('strong', null, used + ' / ' + HINT_BUDGET + ' used'));
+
+    const correctN = studentCorrectCount(student);
+    progressText.innerHTML = '';
+    progressText.appendChild(document.createTextNode(correctN + ' / 12 correct'));
+    progressText.appendChild(el('div', {class: 'progress-bar'},
+      el('div', {style: 'width: ' + (correctN / 12 * 100) + '%;'})
+    ));
+
+    for (let qi = 0; qi < 12; qi++) {
+      if (isCorrect(student.answers[qi], sheet.a[qi])) {
+        const c = colorForQ(qi);
+        grid.querySelectorAll('[data-qidx="' + qi + '"]').forEach(cell => {
+          if (!cell.classList.contains('filled')) {
+            cell.style.setProperty('--cell-color', c.hex);
+            cell.classList.add('filled');
+            if (c.hex.toLowerCase() === '#ffffff') cell.style.boxShadow = 'inset 0 0 0 1px #ccc';
+          }
+        });
+      }
+    }
+
+    container.querySelectorAll('[data-hintbtn]').forEach(btn => {
+      const qi = parseInt(btn.dataset.hintbtn, 10);
+      const used = totalHintsUsed(student);
+      const level = student.hints[qi];
+      const disabled = level >= 3 || used >= HINT_BUDGET;
+      btn.disabled = disabled;
+      if (level >= 3) btn.textContent = 'All hints shown';
+      else if (used >= HINT_BUDGET) btn.textContent = 'No hints left';
+      else btn.textContent = level === 0 ? 'Hint' : 'Next hint';
+    });
+
+    const banner = $('#complete-banner-slot');
+    banner.innerHTML = '';
+    if (isStudentComplete(student)) {
+      banner.appendChild(el('div', {class: 'complete-banner'},
+        el('strong', null, '🎉 Section complete!'),
+        el('div', null, 'Nice work. The full mosaic appears in the Teacher View when the whole class is done.')
+      ));
+    }
+  }
+
+  function buildQuestionCard(i) {
+    const meta = sheet.m[i];
+    const c = colorForQ(i);
+    const entered = student.answers[i];
+    const correct = isCorrect(entered, sheet.a[i]);
+
+    const qCard = el('div', {class: 'q-card' + (correct ? ' solved' : ''), id: 'q-card-' + i});
+    const row = el('div', {class: 'q-row'});
+    row.appendChild(el('div', {
+      class: 'q-num',
+      style: 'background: ' + c.hex + '; color: ' + textColorFor(c.hex) + ';',
+      title: c.name,
+    }, String(i + 1)));
+    row.appendChild(el('div', {class: 'q-text'}, sheet.q[i]));
+
+    const inputWrap = el('div', {class: 'q-input-wrap'});
+    const prefix = el('div', {class: 'prefix'});
+    const input = el('input', {
+      type: 'text', inputmode: 'decimal', placeholder: '0.00',
+      value: entered != null ? entered.toFixed(2) : '',
+    });
+    prefix.appendChild(input);
+    inputWrap.appendChild(prefix);
+    const statusEl = el('div', {class: 'status' + (correct ? ' ok' : '')}, correct ? '✓ correct' : '');
+    inputWrap.appendChild(statusEl);
+    input.addEventListener('input', () => handleAnswer(i, input, statusEl, qCard, false));
+    input.addEventListener('blur', () => handleAnswer(i, input, statusEl, qCard, true));
+    row.appendChild(inputWrap);
+    qCard.appendChild(row);
+
+    const hintRow = el('div', {class: 'q-hint-row'});
+    const hintBtn = el('button', {
+      class: 'hint-btn', 'data-hintbtn': String(i),
+      onclick: async () => {
+        if (student.hints[i] >= 3) return;
+        if (totalHintsUsed(student) >= HINT_BUDGET) return;
+        student.hints[i] += 1;
+        await saveStudent(student);
+        renderHintReveals(i, hintReveals, meta);
+        refreshAll();
+      }
+    }, 'Hint');
+    hintRow.appendChild(hintBtn);
+    const tag = el('span', {class: 'hint-level-tag', id: 'hint-tag-' + i}, '');
+    hintRow.appendChild(tag);
+    qCard.appendChild(hintRow);
+
+    const hintReveals = el('div', {class: 'hint-reveals', id: 'hint-reveals-' + i});
+    qCard.appendChild(hintReveals);
+    renderHintReveals(i, hintReveals, meta);
+
+    return qCard;
+  }
+
+  function renderHintReveals(i, container, meta) {
+    container.innerHTML = '';
+    const level = student.hints[i];
+    const tag = $('#hint-tag-' + i);
+    if (tag) tag.textContent = level > 0 ? 'Level ' + level + ' of 3' : '';
+    if (level >= 1) {
+      container.appendChild(el('div', {class: 'hint-level'},
+        el('div', {class: 'lbl'}, 'Hint 1 · Concept'),
+        el('div', {html: hintLevel1(meta)})
+      ));
+    }
+    if (level >= 2) {
+      container.appendChild(el('div', {class: 'hint-level'},
+        el('div', {class: 'lbl'}, 'Hint 2 · Variables'),
+        el('div', {html: hintLevel2(meta)})
+      ));
+    }
+    if (level >= 3) {
+      container.appendChild(el('div', {class: 'hint-level'},
+        el('div', {class: 'lbl'}, 'Hint 3 · TVM Solver inputs'),
+        el('div', {html: hintLevel3(meta)})
+      ));
+    }
+  }
+
+  async function handleAnswer(i, input, statusEl, qCard, fromBlur) {
+    const val = parseAnswer(input.value);
+    student.answers[i] = val;
+    const correct = isCorrect(val, sheet.a[i]);
+    qCard.classList.remove('solved', 'wrong');
+    statusEl.classList.remove('ok', 'wrong');
+    const grid = $('#student-grid');
+    if (val == null || input.value.trim() === '') {
+      statusEl.textContent = '';
+    } else if (correct) {
+      qCard.classList.add('solved');
+      statusEl.classList.add('ok');
+      statusEl.textContent = '✓ correct';
+      const c = colorForQ(i);
+      grid.querySelectorAll('[data-qidx="' + i + '"]').forEach(cell => {
+        if (!cell.classList.contains('filled')) {
+          cell.style.setProperty('--cell-color', c.hex);
+          cell.classList.add('filled', 'just-filled');
+          if (c.hex.toLowerCase() === '#ffffff') cell.style.boxShadow = 'inset 0 0 0 1px #ccc';
+          setTimeout(() => cell.classList.remove('just-filled'), 500);
+        }
+      });
+    } else if (fromBlur) {
+      qCard.classList.add('wrong');
+      statusEl.classList.add('wrong');
+      statusEl.textContent = '✗ recheck';
+      grid.querySelectorAll('[data-qidx="' + i + '"]').forEach(cell => {
+        cell.classList.remove('filled');
+        cell.style.boxShadow = '';
+      });
+    }
+    refreshAll();
+    await saveStudent(student);
+  }
+}
+
+// ============================================================================
+// Teacher view
+// ============================================================================
+async function renderTeacher() {
+  const container = $('#view-teacher');
+  container.innerHTML = '';
+  const all = await listStudents();
+
+  const sectionsComplete = SHEET_IDS.filter(sid => isSheetMosaicComplete(sid, all)).length;
+  const sectionsStarted = SHEET_IDS.filter(sid => countStudentsOnSheet(sid, all) > 0).length;
+  const totalCorrect = all.reduce((acc, s) => acc + studentCorrectCount(s), 0);
+  const totalHints = all.reduce((acc, s) => acc + totalHintsUsed(s), 0);
+
+  const card = el('div', {class: 'card'});
+  const header = el('div', {class: 'teacher-header'});
+  header.appendChild(statTile(all.length + '', 'Students signed in'));
+  header.appendChild(statTile(sectionsComplete + ' / 16', 'Sections complete'));
+  header.appendChild(statTile(sectionsStarted + ' / 16', 'Sections started'));
+  header.appendChild(statTile(totalCorrect + '', 'Questions solved'));
+  header.appendChild(statTile(totalHints + '', 'Hints used'));
+  const actions = el('div', {class: 'actions'});
+  actions.appendChild(el('button', {onclick: render}, '↻ Refresh'));
+  actions.appendChild(el('button', {onclick: () => confirmResetAllHints()}, 'Reset All Hints'));
+  actions.appendChild(el('button', {class: 'danger', onclick: () => confirmDeleteAll()}, 'Delete All Students'));
+  header.appendChild(actions);
+  card.appendChild(header);
+
+  // Mosaic (aggregated per sheet)
+  const mosaicWrap = el('div', {class: 'mosaic-wrap'});
+  const mosaic = el('div', {class: 'mosaic'});
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+      const sid = LAYOUT[row][col];
+      const sheet = SHEETS[sid];
+      const correctSet = aggregateCorrectIndices(sid, all);
+      const complete = correctSet.size === 12;
+      const studentCount = countStudentsOnSheet(sid, all);
+      const empty = studentCount === 0;
+      const pct = Math.round(correctSet.size / 12 * 100);
+      const cells = decodeGrid(sheet.g);
+      let cls = 'mosaic-cell';
+      if (complete) cls += ' complete';
+      if (empty) cls += ' empty';
+      const mc = el('div', {class: cls});
+      mc.appendChild(el('div', {class: 'section-label'}, sid));
+      if (studentCount > 0) {
+        mc.appendChild(el('div', {class: 'student-count'},
+          studentCount + (studentCount === 1 ? ' student' : ' students')
+        ));
+      }
+      for (let i = 0; i < 100; i++) {
+        const qIdx = cells[i];
+        const filled = correctSet.has(qIdx);
+        const cell = el('div', {class: 'mc' + (filled ? ' filled' : '')});
+        if (filled) cell.style.setProperty('--cell-color', COLORS[QC[qIdx]].hex);
+        mc.appendChild(cell);
+      }
+      if (!complete) {
+        mc.appendChild(el('div', {class: 'pct-overlay'},
+          empty ? '—' : (pct + '%')
+        ));
+      }
+      mosaic.appendChild(mc);
+    }
+  }
+  mosaicWrap.appendChild(mosaic);
+  card.appendChild(mosaicWrap);
+
+  // Roster table
+  const rosterCard = el('div', {class: 'card teacher-roster'});
+  rosterCard.appendChild(el('h2', null, 'Student Roster (' + all.length + ')'));
+
+  const table = el('table', {class: 'roster-table'});
+  table.appendChild(el('thead', null, el('tr', null,
+    el('th', null, 'Student #'),
+    el('th', null, 'Section'),
+    el('th', null, 'Solved'),
+    el('th', null, 'Hints'),
+    el('th', null, 'Status'),
+    el('th', null, 'Last update'),
+    el('th', null, '')
+  )));
+  const tbody = el('tbody');
+  if (all.length === 0) {
+    tbody.appendChild(el('tr', {class: 'empty-row'}, el('td', {colspan: '7'},
+      'No students have signed in yet. Share the page link with your class.'
+    )));
+  } else {
+    // Sort: by sheet, then by student number
+    const sorted = all.slice().sort((a, b) => {
+      const si = SHEET_IDS.indexOf(a.sheetId) - SHEET_IDS.indexOf(b.sheetId);
+      if (si !== 0) return si;
+      return a.number.localeCompare(b.number, undefined, {numeric: true});
+    });
+    for (const s of sorted) {
+      const correctN = studentCorrectCount(s);
+      const complete = isStudentComplete(s);
+      const statusTxt = complete ? '✓ Complete'
+        : (s.answers.some(a => a != null) ? 'In progress' : 'Not started');
+      const lastUpd = s.updated ? new Date(s.updated).toLocaleString() : '—';
+      const sheetSelect = el('select', {onchange: async (ev) => {
+        const newSid = ev.target.value;
+        if (newSid !== s.sheetId) {
+          if (confirm('Reassign student #' + s.number + ' to Section ' + newSid + '? Their answers and hints will be cleared (they\'d be wrong for the new section).')) {
+            await reassignStudent(s.number, newSid);
+            await render();
+          } else {
+            ev.target.value = s.sheetId;
+          }
+        }
+      }});
+      for (const sid of SHEET_IDS) {
+        const opt = el('option', {value: sid}, sid);
+        if (sid === s.sheetId) opt.selected = true;
+        sheetSelect.appendChild(opt);
+      }
+      tbody.appendChild(el('tr', null,
+        el('td', null, el('strong', null, s.number)),
+        el('td', null, sheetSelect),
+        el('td', null, correctN + ' / 12'),
+        el('td', null, totalHintsUsed(s) + ' / ' + HINT_BUDGET),
+        el('td', null, statusTxt),
+        el('td', {class: 'small'}, lastUpd),
+        el('td', {class: 'actions-cell'},
+          el('button', {onclick: () => confirmResetHints(s)}, 'reset hints'),
+          document.createTextNode(' '),
+          el('button', {onclick: () => confirmResetProgress(s)}, 'reset all'),
+          document.createTextNode(' '),
+          el('button', {class: 'danger', onclick: () => confirmDelete(s)}, 'delete')
+        )
+      ));
+    }
+  }
+  table.appendChild(tbody);
+  rosterCard.appendChild(table);
+
+  container.appendChild(card);
+  container.appendChild(rosterCard);
+}
+
+function statTile(num, lbl) {
+  return el('div', {class: 'stat'},
+    el('div', {class: 'num'}, num),
+    el('div', {class: 'lbl'}, lbl)
+  );
+}
+
+async function confirmResetHints(s) {
+  if (!confirm('Reset hint usage for student #' + s.number + '? Answers stay; they get ' + HINT_BUDGET + ' fresh hints.')) return;
+  await resetStudentHints(s.number);
+  await render();
+}
+async function confirmResetProgress(s) {
+  if (!confirm('Reset all progress for student #' + s.number + '? Clears their answers AND hints, keeps assignment.')) return;
+  await resetStudent(s.number);
+  await render();
+}
+async function confirmDelete(s) {
+  if (!confirm('Delete student #' + s.number + ' from the roster? This removes them completely. Cannot be undone.')) return;
+  await deleteStudent(s.number);
+  await render();
+}
+async function confirmResetAllHints() {
+  if (!confirm('Reset hint usage for EVERY student? Each gets ' + HINT_BUDGET + ' fresh hints. Answers stay.')) return;
+  const all = await listStudents();
+  for (const s of all) await resetStudentHints(s.number);
+  await render();
+}
+async function confirmDeleteAll() {
+  if (!confirm('DELETE ALL STUDENTS from the roster? This removes everyone\'s answers, hints, and assignments. Cannot be undone.')) return;
+  const all = await listStudents();
+  for (const s of all) await deleteStudent(s.number);
+  await render();
+}
+</script>
+</body>
+</html>
